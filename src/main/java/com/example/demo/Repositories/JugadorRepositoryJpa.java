@@ -11,5 +11,5 @@ import java.util.Optional;
 
 @Repository
 public interface JugadorRepositoryJpa extends JpaRepository<JugadorEntity,Long> {
-List<JugadorEntity> findByPartidaOrderByTurnoDesc(PartidaEntity partida);
+List<JugadorEntity> findByPartidaOrderByTurnoDescIdAsc(PartidaEntity partida);
 }

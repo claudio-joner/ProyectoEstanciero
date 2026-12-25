@@ -3,11 +3,13 @@ package com.example.demo.Entities;
 import com.example.demo.Model.Enums.EstadoJugador;
 import com.example.demo.Model.Enums.Peon;
 import com.example.demo.Model.Enums.PerfilEnum;
-import com.example.demo.Model.Perfil.Perfil;
+import com.example.demo.Model.Enums.TipoCarta;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import java.util.List;
 
 @AllArgsConstructor
@@ -56,6 +58,13 @@ public class JugadorEntity {
     @OneToMany(mappedBy = "duenio", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ServicioEntity> servicios;
 
+    // Mazo del que proviene la carta para salir de la comisaria, o null si no la tiene
+    @Column(name = "carta_salida")
+    @Enumerated(EnumType.STRING)
+    private TipoCarta cartaSalida;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "id_partida", referencedColumnName = "id")
     private PartidaEntity partida;
