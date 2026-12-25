@@ -42,21 +42,23 @@ Después de este cambio hay que recargar el proyecto desde el panel **Maven** de
    CREATE DATABASE estanciero;
    ```
 
-2. En IntelliJ, abrir `Run > Edit Configurations`, elegir `MenuStart` y cargar en `Environment variables`:
+2. Completar `src/main/resources/config/db-local.properties`. Git lo ignora, así que en una PC nueva hay que crearlo:
 
-   ```text
-   DB_PASSWORD=la_clave_de_postgres
+   ```properties
+   spring.datasource.url=jdbc:postgresql://localhost:5432/estanciero
+   spring.datasource.username=postgres
+   spring.datasource.password=
    ```
 
-   Si el campo no aparece, activarlo desde `Modify options > Environment variables`. No marcar `Store as project file`, para que la clave no termine en el repositorio.
+   Si la clave tiene una barra invertida (`\`), escribirla doble.
 
-3. Si el usuario no es `postgres`, agregar `DB_USER`. Si cambia el puerto o la base, agregar `DB_URL`. Las variables se separan con punto y coma.
+Como alternativa, sin ese archivo se pueden usar las variables de entorno `DB_PASSWORD`, `DB_USER` y `DB_URL`.
 
 Las tablas las crea Hibernate al iniciar.
 
 ## 5. Iniciar el juego
 
-En la terminal también hay que definir antes `DB_PASSWORD`.
+Requiere la clave configurada en el paso 4.
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.main-class=com.example.demo.Menu.MenuStart"

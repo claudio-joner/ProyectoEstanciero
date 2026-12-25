@@ -21,7 +21,7 @@ Los códigos B y G se explican en [ESTADO.md](ESTADO.md).
 - [~] B3 y B4: una sola clase de arranque, `MenuStart`
 - [~] B5: `Model/Perfil.java` quedó sin código
 - [~] Pasar `CasilleroEspecialTest` a JUnit 5
-- [ ] B2: crear la base `estanciero`, definir `DB_PASSWORD` y comprobar que `MenuStart` inicia
+- [ ] B2: crear la base `estanciero`, completar la clave en `config/db-local.properties` y comprobar que `MenuStart` inicia
 - [ ] Quitar el driver de SQL Server cuando PostgreSQL esté comprobado
 
 ## Etapa 2: partida coherente

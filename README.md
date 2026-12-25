@@ -50,7 +50,7 @@ Aplicar conocimientos adquiridos en clases:
 Requiere JDK 17 o superior y PostgreSQL.
 
 1. Crear la base de datos: `CREATE DATABASE estanciero;`
-2. Definir la variable de entorno `DB_PASSWORD` con la clave de PostgreSQL. Si no se usa el usuario `postgres` o el puerto 5432, definir tambien `DB_USER` o `DB_URL`.
+2. Crear `src/main/resources/config/db-local.properties` con `spring.datasource.username` y `spring.datasource.password`. Git ignora ese archivo.
 3. Ejecutar la clase `com.example.demo.Menu.MenuStart`.
 
 El detalle para IntelliJ IDEA y para la terminal esta en [COMANDOS.md](analisis/COMANDOS.md).
