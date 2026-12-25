@@ -58,6 +58,22 @@ public class PerfilEquilibrado implements Perfil {
     }
 
     @Override
+    public boolean convieneConstruir(Escritura escritura) {
+        return verificarCostoConstruccionEstancia(escritura);
+    }
+
+    @Override
+    public void restaurarContadores(Jugador jugador) {
+        Perfil.super.restaurarContadores(jugador);
+        cantidadPropiedadesTotales = jugador.getEscrituras().size() + jugador.getServicios().size();
+        cantidadConstrucciones = 0;
+        for (Escritura escritura : jugador.getEscrituras()) {
+            // Una estancia equivale a cinco construcciones: las 4 chacras entregadas y ella misma
+            cantidadConstrucciones += escritura.getCantChacras() + escritura.getCantEstancias() * 5;
+        }
+    }
+
+    @Override
     public void construirMejora(Casillero casillero,Jugador jugador) {
         if (casillero instanceof Escritura){
             Escritura escritura = (Escritura) casillero;
@@ -66,12 +82,14 @@ public class PerfilEquilibrado implements Perfil {
                     if (escritura.ProvinciaCompleta(escritura)) {
                         //solo contruye Chacras cuando NO tiene Estancias y tiene menos de 4 Chacras
                         if (escritura.getCantChacras() <= 3 && escritura.getCantEstancias().equals(0)) {
+                            cantidadConstrucciones++;
                             escritura.setCantChacras(escritura.getCantChacras() + 1);
                             escritura.getDuenio().setCuenta(escritura.getDuenio().getCuenta() - escritura.getCostoConstruccionChacra());
                             banco.setCantidadChacras(banco.getCantidadChacras() - 1);
 
                             //solo construye Estancias cuando tiene 4 Chacras y ninguna Estancia
                         } else if (escritura.getCantChacras() == 4 && escritura.getCantEstancias().equals(0) && banco.getCantidadEstancias()>0) {
+                            cantidadConstrucciones++;
                             escritura.setCantEstancias(escritura.getCantEstancias() + 1);
                             escritura.getDuenio().setCuenta(escritura.getDuenio().getCuenta() - escritura.getCostoConstruccionEstancia());
                             //cuando se construye una Estancia, se deben devolver las 4 Chacras.
@@ -90,8 +108,9 @@ public class PerfilEquilibrado implements Perfil {
     public boolean verificarCostoConstruccionEstancia(Escritura escritura) {
         double costoConstruccionChacra = escritura.getCostoConstruccionChacra();
         double cuenta = escritura.getDuenio().getCuenta();
-        int cantidadPropiedades = banco.getCantidadPropiedades();
-        double porcentajePropiedadesVendidas = (double) Math.ceil((cantidadPropiedades * 100.0) / 29);
+        // El banco guarda las propiedades que le quedan, no las vendidas
+        int propiedadesVendidas = 29 - banco.getCantidadPropiedades();
+        double porcentajePropiedadesVendidas = (propiedadesVendidas * 100.0) / 29;
         if (costoConstruccionChacra <= cuenta) {
             if (costoConstruccionChacra <= cuenta * 0.50 || porcentajePropiedadesVendidas > 75) {
                 return true;
@@ -149,7 +168,7 @@ public class PerfilEquilibrado implements Perfil {
                     }
                 }
             }
-            else if (comprarConEquilibrio() && servicio.getDuenio()==null ){
+            else if (comprarConEquilibrio() && servicio.getDuenio()==null && servicio.getValorServicio() <= jugador.getCuenta()){
                 comprarPropiedad(servicio,jugador);
                 return true;
             }
@@ -174,7 +193,8 @@ public class PerfilEquilibrado implements Perfil {
             }
         } else if (casillero instanceof Servicio) {
             Servicio servicio = (Servicio) casillero;
-            if (cantidadPropiedadesTotales % 3 == 0 && cantidadPropiedadesTotales != 0){
+            if (cantidadPropiedadesTotales % 3 == 0 && cantidadPropiedadesTotales != 0
+                    && servicio.getDuenio() == null && servicio.getValorServicio() <= jugador.getCuenta()){
                 comprarPropiedad(servicio,jugador);
                 return true;
             }

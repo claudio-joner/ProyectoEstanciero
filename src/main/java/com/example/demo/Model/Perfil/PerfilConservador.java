@@ -109,6 +109,17 @@ public class PerfilConservador implements Perfil {
     }
 
     @Override
+    public boolean convieneConstruir(Escritura escritura) {
+        return verificarCostoConstruccionEstancia(escritura);
+    }
+
+    @Override
+    public void restaurarContadores(Jugador jugador) {
+        Perfil.super.restaurarContadores(jugador);
+        cantidadPropiedadesTotales = jugador.getEscrituras().size() + jugador.getServicios().size();
+    }
+
+    @Override
     public void construirMejora(Casillero casillero,Jugador jugador) {
         if (casillero instanceof Escritura){
             Escritura escritura = (Escritura) casillero;

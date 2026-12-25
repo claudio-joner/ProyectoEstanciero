@@ -28,29 +28,13 @@ public abstract class Tarjeta {
     {
         int posicion = 0;
         posicion = carta.getCantidad();
+
+        //Si el destino esta detras del jugador, tiene q dar toda la vuelta, osea, paso por la salida (+5000).
+        // Cuando el destino es la propia Salida (0) no se paga aca: lo paga la accion de ese casillero.
+        if (posicion != 0 && posicion < jugador.getPosicion()){
+            jugador.pasarXSalida();
+        }
         jugador.setPosicion(posicion);
-
-        //este if es para la carta3 de Suerte: "Haga un paseo hasta la Bodega. Si pasa por la salida cobre 5.000"
-        // si el jugador esta en la pos 17, para llegar a la bodega, tiene q dar toda la vuelta,
-        // osea, paso por la salida (+5000)
-        if (posicion==16 && jugador.getPosicion()>16){
-            jugador.setCuenta(jugador.getCuenta()+5000);
-        }
-
-        //if para carta5 Suerte, lo mismo del de arriba, pero yendo hasta Salta Norte
-        if (posicion==13 && jugador.getPosicion()>13){
-            jugador.setCuenta(jugador.getCuenta()+5000);
-        }
-
-        //if para carta13 Suerte, lo mismo del de arriba, pero yendo hasta Santa Fe Norte
-        if (posicion==26 && jugador.getPosicion()>26){
-            jugador.setCuenta(jugador.getCuenta()+5000);
-        }
-
-        //if para carta14 Destino y carta9 Suerte, lo mismo del de arriba, pero yendo hasta la Salida
-        if (posicion==0 && jugador.getPosicion()>0){
-            jugador.setCuenta(jugador.getCuenta()+5000);
-        }
 
         System.out.println(carta.getAccion());
     }
@@ -100,7 +84,7 @@ public abstract class Tarjeta {
     }
     public void marcharPreso(Jugador jugador)
     {
-        jugador.setPosicion(14); //Comisaria
+        jugador.marchePreso(); //Lo lleva a la comisaria y lo retiene
         System.out.println("Marche Preso");
     }
     public void salirComisaria(Jugador jugador, Carta carta)

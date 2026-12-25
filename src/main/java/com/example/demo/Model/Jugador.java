@@ -144,7 +144,8 @@ public class Jugador {
 
         if (casillero instanceof Escritura){
             Escritura escritura = (Escritura) casillero;
-            if(escritura.getDuenio() == null && this.getPosicion() == casillero.getPosicion()){
+            if(escritura.getDuenio() == null && this.getPosicion().equals(casillero.getPosicion())){
+                if(!leAlcanza(escritura.getValorEscritura())) return false;
                 String respuesta;
                 do {
                     System.out.println("Escritura: " + escritura.getProvincia() + " - " + escritura.getZona());
@@ -172,7 +173,8 @@ public class Jugador {
             }
         } else if (casillero instanceof Servicio) {
             Servicio servicio = (Servicio) casillero;
-            if(servicio.getDuenio() == null && this.getPosicion() == casillero.getPosicion()){
+            if(servicio.getDuenio() == null && this.getPosicion().equals(casillero.getPosicion())){
+                if(!leAlcanza(servicio.getValorServicio())) return false;
                 String respuesta;
                 do {
                     System.out.println("Escritura: " + servicio.getTipoServicio());
@@ -201,6 +203,12 @@ public class Jugador {
     }
 
 
+    private boolean leAlcanza(int precio){
+        if(this.cuenta >= precio) return true;
+        System.out.println("No le alcanza el dinero: cuesta $" + precio + " y tiene $" + this.cuenta);
+        return false;
+    }
+
     public Boolean Vender(ArrayList<Casillero> casilleros, Banco banco){ //Método que permite que el jugador venda dicha escritura.
         String respuesta;
         do {
@@ -215,7 +223,6 @@ public class Jugador {
                     if (!(getEscrituras() == null) && (!getEscrituras().isEmpty()))
                     {
                         String ventaString;
-                        String format;
                         Integer ne = 0;
                         do{
                             ne = 0;
@@ -229,17 +236,21 @@ public class Jugador {
                             LetterByLetterPrinter.println(ne + "- Cancelar");
                             LetterByLetterPrinter.println("¿Cual desea vender?");
                             ventaString = sc.next();
-                            format = "[0-"+ne+"]";
-                        }while (!matchRegex(ventaString, format));
+                        }while (!opcionValida(ventaString, ne));
                         if(ventaString.equals(ne.toString())) return false;
                         int venta = Integer.parseInt(ventaString);
                         for(Casillero casillero : casilleros) {
                             if (casillero instanceof Escritura) {
                                 if(casillero.getPosicion() == escrituras.get(venta).getPosicion())
                                 {
-                                    ((Escritura) casillero).setDuenio(null);
-                                    setCuenta(getCuenta() + getEscrituras().get(venta).getValorEscritura()); //Actualizamos la cuenta
-                                    LetterByLetterPrinter.println("¡Su propiedad ha sido vendida!, Se acredito en cuenta " + getEscrituras().get(venta).getValorEscritura() + "\n");
+                                    Escritura vendida = (Escritura) casillero;
+                                    int precio = vendida.ValorVenta();
+                                    setCuenta(getCuenta() + precio); //Actualizamos la cuenta
+                                    //Las mejoras vuelven al banco
+                                    banco.setCantidadChacras(banco.getCantidadChacras() + vendida.getCantChacras());
+                                    banco.setCantidadEstancias(banco.getCantidadEstancias() + vendida.getCantEstancias());
+                                    vendida.liberar();
+                                    LetterByLetterPrinter.println("¡Su propiedad ha sido vendida!, Se acredito en cuenta " + precio + "\n");
                                     escrituras.remove(venta);
                                     banco.setCantidadPropiedades(banco.getCantidadPropiedades()+1);
                                     return true;
@@ -255,7 +266,6 @@ public class Jugador {
         {
             if(getServicios()!=null&&!getServicios().isEmpty()){
                 String ventaString;
-                String format;
                 Integer ns = 0;
                 do{
                     ns=0;
@@ -269,14 +279,14 @@ public class Jugador {
                     LetterByLetterPrinter.println(ns + "- Cancelar");
                     LetterByLetterPrinter.println("¿Cual desea vender?");
                     ventaString = sc.next();
-                    format = "[0-"+ns+"]";
-                }while (!matchRegex(ventaString, format));
+                }while (!opcionValida(ventaString, ns));
                 if(ventaString.equals(ns.toString())) return false;
                 int venta = Integer.parseInt(ventaString);
                 for(Casillero casillero : casilleros) {
                     if (casillero instanceof Servicio) {
                         if (servicios.get(venta).getPosicion() == casillero.getPosicion()) {
                             getServicios().get(venta).setDuenio(null); //Vendido
+                            getServicios().get(venta).setId(null);
                             setCuenta(getCuenta() + getServicios().get(venta).getValorServicio()); //Actualizamos la cuenta
                             LetterByLetterPrinter.println("¡Su propiedad ha sido vendida!, Se acredito en cuenta " + getServicios().get(venta).getValorServicio());
                             servicios.remove(venta);
@@ -295,68 +305,98 @@ public class Jugador {
     }
 
     public void construirMejoras(Banco banco){
-        int ne = 0;
-
-        if(getEscrituras().isEmpty())
+        //Solo se puede mejorar con la provincia completa, de forma pareja y mientras no haya una estancia
+        List<Escritura> mejorables = new ArrayList<>();
+        for (Escritura e : getEscrituras())
         {
-            LetterByLetterPrinter.println("Usted no posee Propiedades por el momento");
+            if(e.ProvinciaCompleta(e) && e.getCantEstancias() == 0 && !e.isEstadoHipoteca()
+                    && e.permiteMejoraPareja()) mejorables.add(e);
+        }
+        if(mejorables.isEmpty())
+        {
+            LetterByLetterPrinter.println("No tiene escrituras para mejorar: necesita una provincia completa");
+            return;
+        }
+
+        int opcion = elegirEscritura("¿Cual desea Mejorar entre esas opciones?", mejorables);
+        if(opcion == mejorables.size()) return;
+        Escritura elegida = mejorables.get(opcion);
+
+        if(elegida.getCantChacras() < 4)
+        {
+            //Comprar chacras
+            if(banco.getCantidadChacras() == 0)
+            {
+                LetterByLetterPrinter.println("El banco no tiene chacras disponibles");
+            }
+            else if(leAlcanza(elegida.getCostoConstruccionChacra()))
+            {
+                setCuenta(getCuenta() - elegida.getCostoConstruccionChacra());
+                elegida.setCantChacras(elegida.getCantChacras()+1);
+                banco.venderChacras();
+                LetterByLetterPrinter.println("Usted Compro una chacra en " + elegida.getProvincia() + " - " + elegida.getZona());
+                LetterByLetterPrinter.println("Usted Tiene  " + elegida.getCantChacras() + " Chacras");
+            }
         }
         else
         {
-            for (Escritura e : getEscrituras())
+            if(banco.getCantidadEstancias() == 0)
             {
-                if(e.ProvinciaCompleta(e))
-                {
-                    LetterByLetterPrinter.println(ne + "-Provincia: " + e.getProvincia().toString() +
-                            " | Zona: " + e.getZona().toString() +"\n");
-                }
-                ne++;
+                LetterByLetterPrinter.println("El banco no tiene estancias disponibles");
             }
-            LetterByLetterPrinter.println("¿Cual desea Mejorar entre esas opciones?");
-
-            int mejora = sc.nextInt();
-
-            if(getEscrituras().get(mejora).getCantChacras() < 4 && getEscrituras().get(mejora).getCantChacras() >= 0 && getEscrituras().get(mejora).getCantEstancias() == 0)
+            else if(leAlcanza(elegida.getCostoConstruccionEstancia()))
             {
-                //Comprar chacras
-                if(banco.getCantidadChacras() == 0)
-                {
-                    LetterByLetterPrinter.println("El banco no tiene chacras disponibles");
-                }
-                else
-                {
-                    LetterByLetterPrinter.println("Usted Compro una chacra en " + getEscrituras().get(mejora).getProvincia() + " - " + getEscrituras().get(mejora).getZona());
-                    getEscrituras().get(mejora).setCantChacras(getEscrituras().get(mejora).getCantChacras()+1);
-                    banco.setCantidadChacras(banco.venderChacras());
-                    LetterByLetterPrinter.println("Usted Tiene  " + getEscrituras().get(mejora).getCantChacras() + " Chacras");
-                }
+                setCuenta(getCuenta() - elegida.getCostoConstruccionEstancia());
+                elegida.setCantEstancias(1);
+                banco.venderEstancias();
+                //Las 4 chacras se entregan como parte de pago
+                banco.setCantidadChacras(banco.getCantidadChacras()+elegida.getCantChacras());
+                elegida.setCantChacras(0);
+                LetterByLetterPrinter.println("Usted Compro una estancia en " + elegida.getProvincia() + " - " + elegida.getZona());
             }
-            else if(getEscrituras().get(mejora).getCantChacras() == 4)
-            {
-                if(banco.getCantidadEstancias() == 0)
-                {
-                    LetterByLetterPrinter.println("El banco no tiene estancias disponibles");
-                }
-                else
-                {
-                    if(getEscrituras().get(mejora).getCantEstancias()>= 1){
-                        LetterByLetterPrinter.println("Ya tiene una estancia");
-                    }
-                    else {
-                        LetterByLetterPrinter.println("Usted Compro una estancia en " + getEscrituras().get(mejora).getProvincia() + " - " + getEscrituras().get(mejora).getZona());
-                        getEscrituras().get(mejora).setCantEstancias(getEscrituras().get(mejora).getCantEstancias()+1);
-                        banco.setCantidadEstancias(banco.venderEstancias());
-
-                        banco.setCantidadChacras(banco.getCantidadChacras()+getEscrituras().get(mejora).getCantChacras());
-                        getEscrituras().get(mejora).setCantChacras(0);
-                    }
-                }
-            }
-            else LetterByLetterPrinter.println("Formato incorrecto.");
         }
 
     }
+
+    /**
+     * Muestra las escrituras numeradas y pide una opcion hasta que sea valida
+     * @return Indice elegido, o la cantidad de escrituras si se cancela
+     */
+    private int elegirEscritura(String pregunta, List<Escritura> opciones){
+        String entrada;
+        do {
+            for (int i = 0; i < opciones.size(); i++)
+            {
+                LetterByLetterPrinter.println(i + "-Provincia: " + opciones.get(i).getProvincia() +
+                        " | Zona: " + opciones.get(i).getZona());
+            }
+            LetterByLetterPrinter.println(opciones.size() + "- Cancelar");
+            LetterByLetterPrinter.println(pregunta);
+            entrada = sc.next();
+        } while (!opcionValida(entrada, opciones.size()));
+        return Integer.parseInt(entrada);
+    }
+
+    /**
+     * Verifica que el texto sea un numero entre 0 y el maximo, inclusive
+     */
+    private boolean opcionValida(String entrada, int maximo){
+        if(!matchRegex(entrada, "0|[1-9][0-9]{0,2}")) return false;
+        if(Integer.parseInt(entrada) <= maximo) return true;
+        System.out.println("La opcion no existe.\n");
+        return false;
+    }
+
     public boolean hipotecar(){
+
+        List<Escritura> hipotecables = new ArrayList<>();
+        for (Escritura e : getEscrituras()){
+            if(!e.isEstadoHipoteca()) hipotecables.add(e);
+        }
+        if(hipotecables.isEmpty()){
+            LetterByLetterPrinter.println("No tiene escrituras para hipotecar");
+            return false;
+        }
 
         String respuesta;
         do {
@@ -366,19 +406,57 @@ public class Jugador {
 //        sc.close();
 
         if(respuesta.equalsIgnoreCase("y")){
-            for (Escritura e : getEscrituras()){
-                System.out.println("Seleccione una escritura:\n"+
-                        getEscrituras().indexOf(e)+ "-"
-                        + "|Nombre:" + e.getProvincia() +
-                        " |Zona:"+e.getZona() );
-            }
-            int escrituraElegia = sc.nextInt();
-//            sc.close();
-            setCuenta(getCuenta() + getEscrituras().get(escrituraElegia).getValorHipoteca());
-            getEscrituras().get(escrituraElegia).setEstadoHipoteca(true);
+            int opcion = elegirEscritura("Seleccione una escritura", hipotecables);
+            if(opcion == hipotecables.size()) return false;
+            Escritura elegida = hipotecables.get(opcion);
+            //El banco descuenta el interes por adelantado
+            setCuenta(getCuenta() + elegida.getValorHipoteca() - elegida.InteresHipoteca());
+            elegida.setEstadoHipoteca(true);
             return true;
         }
         return false;
+    }
+
+    /**
+     * Levanta una hipoteca: se devuelve el valor recibido mas el interes
+     * @return True si se levanto
+     */
+    public boolean levantarHipoteca(){
+        List<Escritura> hipotecadas = new ArrayList<>();
+        for (Escritura e : getEscrituras()){
+            if(e.isEstadoHipoteca()) hipotecadas.add(e);
+        }
+        if(hipotecadas.isEmpty()){
+            LetterByLetterPrinter.println("No tiene escrituras hipotecadas");
+            return false;
+        }
+        int opcion = elegirEscritura("¿Que hipoteca desea levantar?", hipotecadas);
+        if(opcion == hipotecadas.size()) return false;
+        Escritura elegida = hipotecadas.get(opcion);
+        int costo = elegida.getValorHipoteca() + elegida.InteresHipoteca();
+        if(!leAlcanza(costo)) return false;
+        setCuenta(getCuenta() - costo);
+        elegida.setEstadoHipoteca(false);
+        LetterByLetterPrinter.println("Hipoteca levantada por $" + costo);
+        return true;
+    }
+
+    /**
+     * Devuelve al banco todas las propiedades y mejoras. Se usa cuando el jugador quiebra.
+     */
+    public void entregarPropiedades(Banco banco){
+        banco.setCantidadPropiedades(banco.getCantidadPropiedades() + escrituras.size() + servicios.size());
+        for (Escritura e : escrituras){
+            banco.setCantidadChacras(banco.getCantidadChacras() + e.getCantChacras());
+            banco.setCantidadEstancias(banco.getCantidadEstancias() + e.getCantEstancias());
+            e.liberar();
+        }
+        for (Servicio s : servicios){
+            s.setDuenio(null);
+            s.setId(null);
+        }
+        escrituras.clear();
+        servicios.clear();
     }
 
 
@@ -403,6 +481,20 @@ public class Jugador {
     }
 
     /**
+     * El jugador quiebra cuando no puede cubrir su deuda ni vendiendo todo lo que tiene
+     */
+    public boolean estaEnQuiebra(){
+        int disponible = this.getCuenta();
+        for (Servicio s : this.servicios){
+            disponible += s.getValorServicio();
+        }
+        for (Escritura e : this.escrituras){
+            disponible += e.ValorVenta();
+        }
+        return disponible < 0;
+    }
+
+    /**
      * Avanza los casilleros indicados
      * @param cantidad Cantidad de casilleros que se debe avanzar
      * @param largo Largo del tablero, usado para verificar una vuelta al tablero
@@ -420,7 +512,14 @@ public class Jugador {
     }
     public void marchePreso(){
         this.posicion = 14;
-        this.turnoRetenido=2; // Usar dos pq al inicio del turno se descuenta uno.
+        this.turnoRetenido=4; // Espera 3 turnos: se usa uno mas pq al inicio del turno se descuenta uno.
+    }
+
+    /**
+     * Estar de visita en la comisaria no cuenta como preso
+     */
+    public boolean estaPreso(){
+        return posicion != null && posicion == 14 && turnoRetenido != null && turnoRetenido > 0;
     }
 
     /**
@@ -430,7 +529,7 @@ public class Jugador {
     public void pagarCarcel(Stack<Carta> cartas){
         if(this.salirComisaria==null) throw new RuntimeException("La carta no existe");
         this.turnoRetenido=0;
-        cartas.add(this.salirComisaria);
+        cartas.add(0, this.salirComisaria);
         this.salirComisaria=null;
     }
 

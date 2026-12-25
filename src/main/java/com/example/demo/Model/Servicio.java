@@ -17,6 +17,9 @@ public class Servicio extends Casillero {
     private TipoServicio tipoServicio; //Enum TipoServicio
     private Integer cantFerrocarriles;
     private Integer cantCompanias;
+    // Se excluye porque Jugador contiene sus servicios: sin esto toString y hashCode no terminan nunca
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Jugador duenio;
 
 
@@ -25,11 +28,11 @@ public class Servicio extends Casillero {
         super(posicion, descripcion);
         this.tipoServicio = tipoServicio;
 
-        if (tipoServicio.equals(TipoServicio.PETROLERA)){
+        if (tipoServicio.equals(TipoServicio.PETROLERA) || tipoServicio.equals(TipoServicio.BODEGA)){
             this.valorServicio = 3800;
         } else if (tipoServicio.equals(TipoServicio.INGENIO)){
             this.valorServicio = 5000;
-        } else { // los 4 Ferrocarriles y Bodega cuestan 3600
+        } else { // los 4 Ferrocarriles cuestan 3600
             this.valorServicio = 3600;
         }
 
@@ -63,6 +66,10 @@ public class Servicio extends Casillero {
     public Integer cobrarAlquiler(Jugador jugador, int resultadoDados) {
         this.actualizarCantServicios();
         Integer costoAlquiler;
+
+        if (this.duenio.estaPreso()){ //un dueño preso no cobra
+            return 0;
+        }
 
         if (this.tipoServicio.equals(TipoServicio.FERROCARRIL)){
             costoAlquiler = switch (cantFerrocarriles) {

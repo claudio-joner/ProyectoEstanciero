@@ -39,8 +39,8 @@ public class Tablero {
         dado = new Dado();
         inicializarCasilleros();
         InicializarMazo();
-        mezclarMazo(List.of(listaDestino));
-        mezclarMazo(List.of(listaSuerte));
+        Collections.shuffle(listaDestino);
+        Collections.shuffle(listaSuerte);
     }
     public void jugar(Jugador jugador,Banco banco){
         if(jugador.getTurnoRetenido()>0){
@@ -70,6 +70,9 @@ public class Tablero {
 
             avanzar(jugador, banco);
         }
+        if(jugador.getBot()){
+            jugador.getPerfil().construirMejoras(jugador);
+        }
     }
     private void avanzar(Jugador jugador, Banco banco){
         int tiradas = 0;
@@ -90,69 +93,80 @@ public class Tablero {
             jugador.avanzarPosicion(avance,casilleros.size());
             System.out.println("El jugador avanza " + avance + " casilleros");
 
-            Casillero casillero = casilleros.stream().filter(m-> m.getPosicion().equals(jugador.getPosicion())).findFirst().orElse(null);
-            if(casillero == null)throw new RuntimeException("Posicion no encontrado");
-            System.out.println("Avanza hasta el casillero "+casillero.getDescripcion());
-            if(casillero instanceof CasilleroEspecial casilleroEspecial) {
-                casilleroEspecial.accion(jugador,this, casilleroEspecial.getTipo());
-            }
-            else if(casillero instanceof Escritura escritura){
-                if(escritura.getDuenio()==null){
-                    if(!jugador.getBot())
-                    {
-                        jugador.Comprar(escritura,banco);
+            resolverCasillero(jugador, banco);
 
-                    }
-                    else
-                    {
-                        if(!jugador.getPerfil().comprarPorPreferenciaPropiedadV2(escritura,jugador)){
-                            jugador.getPerfil().comprarFueraDePreferenciaPropiedad(escritura,jugador);
-                        }
-                    }
+            // Quien queda preso o en descanso pierde la tirada extra
+            if(jugador.getTurnoRetenido()>0) break;
 
-                }
-                else{
-                    escritura.CobrarAlquiler(jugador);
-                }
-            }
-            else if(casillero instanceof Servicio servicio){
-                if(servicio.getDuenio()==null){
-                    if(!jugador.getBot())
-                    {
-                        jugador.Comprar(servicio,banco);
-                    }
-                    else
-                    {
-                        if(!jugador.getPerfil().comprarPorPreferenciaPropiedadV2(servicio,jugador)){
-                            jugador.getPerfil().comprarFueraDePreferenciaPropiedad(servicio,jugador);
-                        }
-                    }
-
-                }else{
-                    servicio.cobrarAlquiler(jugador, dado.tirarDados());
-                }
-            }
             if(doble)
             {
                 System.out.println("Sacaste doble, Juegue Nuevamente");
             }
         } while (doble);
     }
+
+    /**
+     * Ejecuta la accion del casillero en el que esta parado el jugador.
+     * Si una carta lo mueve, tambien se resuelve el casillero de llegada.
+     */
+    void resolverCasillero(Jugador jugador, Banco banco){
+        Integer posicion = jugador.getPosicion();
+        Casillero casillero = casilleros.stream().filter(m-> m.getPosicion().equals(posicion)).findFirst().orElse(null);
+        if(casillero == null)throw new RuntimeException("Posicion no encontrado");
+        System.out.println("Avanza hasta el casillero "+casillero.getDescripcion());
+        if(casillero instanceof CasilleroEspecial casilleroEspecial) {
+            casilleroEspecial.accion(jugador,this, casilleroEspecial.getTipo());
+            boolean seMovio = !posicion.equals(jugador.getPosicion());
+            if(seMovio && jugador.getTurnoRetenido()==0){
+                resolverCasillero(jugador, banco);
+            }
+        }
+        else if(casillero instanceof Escritura escritura){
+            if(escritura.getDuenio()==null){
+                if(!jugador.getBot())
+                {
+                    jugador.Comprar(escritura,banco);
+
+                }
+                else
+                {
+                    if(!jugador.getPerfil().comprarPorPreferenciaPropiedadV2(escritura,jugador)){
+                        jugador.getPerfil().comprarFueraDePreferenciaPropiedad(escritura,jugador);
+                    }
+                }
+
+            }
+            else{
+                escritura.CobrarAlquiler(jugador);
+            }
+        }
+        else if(casillero instanceof Servicio servicio){
+            if(servicio.getDuenio()==null){
+                if(!jugador.getBot())
+                {
+                    jugador.Comprar(servicio,banco);
+                }
+                else
+                {
+                    if(!jugador.getPerfil().comprarPorPreferenciaPropiedadV2(servicio,jugador)){
+                        jugador.getPerfil().comprarFueraDePreferenciaPropiedad(servicio,jugador);
+                    }
+                }
+
+            }else{
+                servicio.cobrarAlquiler(jugador, dado.tirarDados());
+            }
+        }
+    }
     private void presoJugador(Jugador jugador){
         Scanner sc = new Scanner(System.in);
         String read;
-        do{
-            LetterByLetterPrinter.println("Caiste en la carcel, marche preso.");
-            LetterByLetterPrinter.println("Para salir tiene que pagar $1000 o sacar doble en datos dados. 1-Pagar 2-Sacar Doble");
-            read = sc.next();
-        }while (!matchRegex(read, "[1-2]"));
-        int respuesta = Integer.parseInt(read);
-        //sc.close();
+        LetterByLetterPrinter.println("Caiste en la carcel, marche preso.");
         if(jugador.getSalirComisaria() != null)
         {
             String inputConsola;
             do {
-               LetterByLetterPrinter.println("¿Desea salir utilizando su carta?");
+               LetterByLetterPrinter.println("¿Desea salir utilizando su carta? y-Si n-No");
                 inputConsola = sc.next().trim();
             } while (!matchRegex(inputConsola));
             if (inputConsola.equalsIgnoreCase("y"))
@@ -165,10 +179,14 @@ public class Tablero {
                 {
                     jugador.pagarCarcel(listaSuerte);
                 }
+                return;
             }
         }
-        else
-        {
+        do{
+            LetterByLetterPrinter.println("Para salir tiene que pagar $1000 o sacar doble en datos dados. 1-Pagar 2-Sacar Doble");
+            read = sc.next();
+        }while (!matchRegex(read, "[1-2]"));
+        int respuesta = Integer.parseInt(read);
         switch (respuesta){
             case 1:
                 jugador.pagarCarcel();
@@ -191,7 +209,6 @@ public class Tablero {
                     }
                 }
                 break;
-            }
         }
     }
     private void presoBot(Jugador jugador){
@@ -219,8 +236,22 @@ public class Tablero {
         listaSuerte = suerte.GenerarMazo();
         listaDestino = destino.GenerarMazo();
     }
-    private void mezclarMazo(List<Stack<Carta>> listaCartas){
-        Collections.shuffle(listaCartas);
+
+    /**
+     * Saca del mazo la carta para salir de la comisaria.
+     * Se usa al cargar una partida en la que un jugador ya la tenia.
+     * @param tipo Mazo del que proviene la carta
+     * @return La carta, o null si ya no esta en el mazo
+     */
+    public Carta retirarCartaSalida(TipoCarta tipo){
+        Stack<Carta> mazo = tipo == TipoCarta.DESTINO ? listaDestino : listaSuerte;
+        for (Carta carta : mazo){
+            if (carta.getMetodo().equals("SalirComisaria")){
+                mazo.remove(carta);
+                return carta;
+            }
+        }
+        return null;
     }
     private void descansoJugador(Jugador jugador){
         String inputConsola;

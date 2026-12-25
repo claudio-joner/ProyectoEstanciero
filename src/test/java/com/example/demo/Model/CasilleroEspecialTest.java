@@ -2,16 +2,17 @@ package com.example.demo.Model;
 
 import com.example.demo.Model.Carta;
 import com.example.demo.Model.CasilleroEspecial;
+import com.example.demo.Model.Enums.TipoCarta;
 import com.example.demo.Model.Enums.tipoEspecial;
 import com.example.demo.Model.Jugador;
 import com.example.demo.Model.Tablero;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Stack;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class CasilleroEspecialTest {
@@ -20,7 +21,7 @@ public class CasilleroEspecialTest {
     private Jugador jugadorMock;
     private Tablero tableroMock = Tablero.getTableroInstance();
 
-    @Before
+    @BeforeEach
     public void inicializar() {
         casillero = new CasilleroEspecial(1, "Descripción", tipoEspecial.SALIDA);
         jugadorMock = mock(Jugador.class);
@@ -119,5 +120,36 @@ public class CasilleroEspecialTest {
         verify(jugadorMock, never()).setCuenta(anyInt());
         verify(jugadorMock, never()).pasarXSalida();
         verify(jugadorMock, never()).iniciarDescanso();
+    }
+
+    // G9: la carta para salir de la comisaria queda en poder del jugador
+    @Test
+    public void tomarCartaSalirComisariaNoVuelveAlMazo() {
+        CasilleroEspecial suerte = new CasilleroEspecial(15, "Suerte", tipoEspecial.SUERTE);
+        Jugador jugador = new Jugador("Test");
+        Stack<Carta> mazo = new Stack<>();
+        Carta salida = new Carta(TipoCarta.SUERTE, "Habeas Corpus", 1, "SalirComisaria");
+        mazo.push(salida);
+
+        suerte.tomarCarta(jugador, mazo);
+
+        assertSame(salida, jugador.getSalirComisaria());
+        assertTrue(mazo.isEmpty());
+    }
+
+    // G9: si ya tenia una carta, la segunda vuelve al fondo del mazo
+    @Test
+    public void tomarSegundaCartaSalirComisariaVuelveAlMazo() {
+        CasilleroEspecial suerte = new CasilleroEspecial(15, "Suerte", tipoEspecial.SUERTE);
+        Jugador jugador = new Jugador("Test");
+        jugador.setSalirComisaria(new Carta(TipoCarta.DESTINO, "Salida", 1, "SalirComisaria"));
+        Stack<Carta> mazo = new Stack<>();
+        Carta segunda = new Carta(TipoCarta.SUERTE, "Habeas Corpus", 1, "SalirComisaria");
+        mazo.push(segunda);
+
+        suerte.tomarCarta(jugador, mazo);
+
+        assertEquals(1, mazo.size());
+        assertSame(segunda, mazo.get(0));
     }
 }
