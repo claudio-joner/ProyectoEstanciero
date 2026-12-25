@@ -39,13 +39,18 @@ Aplicar conocimientos adquiridos en clases:
 
 ----------
 ### Documentacion
-<<<<<<< HEAD
 * [Clases, atributos, metodos y responsabilidades](docs/Maquetado.md "Clases, atributos, metodos y responsabilidades")
 * [Experiencia del usuario](docs/ExpUsr.md)
 * [Clases Abstractas e Interfaces](docs/ClassInterface.md)
 * [Patrones de Diseños](docs/Patterns.md)
-=======
-* [Clases, atributos, metodos y responsabilidades](./docs/Maquetado.md "Clases, atributos, metodos y responsabilidades")
-* [Experiencia del usuario](./docs/ExpUsr.md)
-* [Clases Abstractas e Interfaces](./docs/ClassInterface.md)
->>>>>>> parent of 058df86 (Merge pull request #5 from LCIII-2023/developer)
+* [Análisis, estado y plan de trabajo](analisis/RESUMEN.md)
+
+----------
+### Como ejecutar
+Requiere JDK 17 o superior y PostgreSQL.
+
+1. Crear la base de datos: `CREATE DATABASE estanciero;`
+2. Definir la variable de entorno `DB_PASSWORD` con la clave de PostgreSQL. Si no se usa el usuario `postgres` o el puerto 5432, definir tambien `DB_USER` o `DB_URL`.
+3. Ejecutar la clase `com.example.demo.Menu.MenuStart`.
+
+El detalle para IntelliJ IDEA y para la terminal esta en [COMANDOS.md](analisis/COMANDOS.md).

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1f2937">
+<style>.b{fill:#fff;stroke:#334155;stroke-width:1.4}.h{fill:#dbeafe;stroke:#334155;stroke-width:1.4}.a{fill:#fef3c7;stroke:#334155;stroke-width:1.4}.l{fill:none;stroke:#334155;stroke-width:1.4}.n{font-weight:700;font-size:15px;text-anchor:middle}.s{font-size:12px;text-anchor:middle;fill:#475569}.m{font-size:12px}.t{font-size:20px;font-weight:700}</style>
+<defs>
+<marker id="ar" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.4"/></marker>
+<marker id="tr" markerWidth="16" markerHeight="16" refX="14" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L14,7 L1,13 Z" fill="#fff" stroke="#334155" stroke-width="1.4"/></marker>
+</defs>
+<rect width="1200" height="650" fill="#fff"/>
+<text x="40" y="35" class="t">Diagrama de clases 3: cartas de Suerte y Destino</text>
+
+<path class="l" d="M280,130 H400" marker-end="url(#ar)"/><text class="m" x="382" y="122">1</text>
+<path class="l" d="M340,360 V325 H860 V360"/><path class="l" d="M600,325 V284" marker-end="url(#tr)"/>
+<path class="l" d="M340,444 V570 H440" marker-end="url(#ar)"/><text class="m" x="375" y="562">18 cartas</text>
+<path class="l" d="M860,444 V560 H760" marker-end="url(#ar)"/><text class="m" x="780" y="552">18 cartas</text>
+<path class="l" d="M1110,174 V605 H760" marker-end="url(#ar)"/><text class="m" x="780" y="597">0..* (dos mazos)</text>
+
+<rect class="b" x="40" y="100" width="240" height="57"/><rect class="h" x="40" y="100" width="240" height="30"/><text class="n" x="160" y="121">CasilleroEspecial</text><text x="50" y="148">- tarjeta: Tarjeta</text>
+
+<rect class="b" x="400" y="60" width="400" height="224"/><rect class="a" x="400" y="60" width="400" height="44"/><text class="s" x="600" y="77">«abstract»</text><text class="n" x="600" y="95" font-style="italic">Tarjeta</text>
+<text y="122"><tspan x="410" font-style="italic">~ GenerarMazo(): List&lt;Carta&gt;</tspan><tspan x="410" dy="17">+ Avanzar(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ Retroceder(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ AvanzarCasillero(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ RetrocederCasillero(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ Cobrar(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ Pagar(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ PagarEnElMomento(Carta, Jugador): void</tspan><tspan x="410" dy="17">+ marcharPreso(Jugador): void</tspan><tspan x="410" dy="17">+ salirComisaria(Jugador, Carta): void</tspan></text>
+
+<rect class="b" x="920" y="100" width="240" height="74"/><rect class="h" x="920" y="100" width="240" height="30"/><text class="n" x="1040" y="121">Tablero</text><text y="148"><tspan x="930">- listaSuerte: Stack&lt;Carta&gt;</tspan><tspan x="930" dy="17">- listaDestino: Stack&lt;Carta&gt;</tspan></text>
+
+<rect class="b" x="180" y="360" width="320" height="84"/><rect class="h" x="180" y="360" width="320" height="30"/><path class="l" d="M180,417 H500"/><text class="n" x="340" y="381">Suerte</text><text x="190" y="408">- listaSuerte: Stack&lt;Carta&gt;</text><text x="190" y="435">+ GenerarMazo(): Stack&lt;Carta&gt;</text>
+<rect class="b" x="700" y="360" width="320" height="84"/><rect class="h" x="700" y="360" width="320" height="30"/><path class="l" d="M700,417 H1020"/><text class="n" x="860" y="381">Destino</text><text x="710" y="408">- listaDestino: Stack&lt;Carta&gt;</text><text x="710" y="435">+ GenerarMazo(): Stack&lt;Carta&gt;</text>
+
+<rect class="b" x="440" y="520" width="320" height="108"/><rect class="h" x="440" y="520" width="320" height="30"/><text class="n" x="600" y="541">Carta</text>
+<text y="568"><tspan x="450">- tipo: TipoCarta</tspan><tspan x="450" dy="17">- accion: String</tspan><tspan x="450" dy="17">- cantidad: Integer</tspan><tspan x="450" dy="17">- metodo: String</tspan></text>
+</svg>

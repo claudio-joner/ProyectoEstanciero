@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400" width="1200" height="1400" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1f2937">
+<style>.b{fill:#fff;stroke:#334155;stroke-width:1.4}.h{fill:#dbeafe;stroke:#334155;stroke-width:1.4}.a{fill:#fef3c7;stroke:#334155;stroke-width:1.4}.l{fill:none;stroke:#334155;stroke-width:1.4}.n{font-weight:700;font-size:15px;text-anchor:middle}.s{font-size:12px;text-anchor:middle;fill:#475569}.m{font-size:12px;fill:#0f172a}.t{font-size:20px;font-weight:700}</style>
+<defs>
+<marker id="ar" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.4"/></marker>
+<marker id="di" markerWidth="18" markerHeight="12" refX="0" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,5 L8,0 L16,5 L8,10 Z" fill="#334155"/></marker>
+<marker id="ag" markerWidth="18" markerHeight="12" refX="0" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,5 L8,1 L16,5 L8,9 Z" fill="#fff" stroke="#334155" stroke-width="1.2"/></marker>
+<marker id="tr" markerWidth="16" markerHeight="16" refX="14" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L14,7 L1,13 Z" fill="#fff" stroke="#334155" stroke-width="1.4"/></marker>
+</defs>
+<rect width="1200" height="1400" fill="#fff"/>
+<text x="40" y="35" class="t">Diagrama de clases 1: núcleo del juego</text>
+
+<!-- relaciones -->
+<path class="l" d="M390,150 H480" marker-start="url(#di)" marker-end="url(#ar)"/><text class="m" x="462" y="142">1</text>
+<path class="l" d="M225,331 V400" marker-start="url(#di)" marker-end="url(#ar)"/><text class="m" x="233" y="390">1</text>
+<path class="l" d="M60,195 H28 V1190 H300" marker-start="url(#ag)" marker-end="url(#ar)"/><text class="m" x="225" y="1182">3..5 jugador</text>
+<path class="l" d="M820,120 H930" marker-start="url(#di)" marker-end="url(#ar)"/><text class="m" x="912" y="112">1</text>
+<path class="l" d="M650,260 V340" marker-start="url(#di)" marker-end="url(#ar)"/><text class="m" x="658" y="330">42 casilleros</text>
+<path class="l" d="M245,664 V632 H1005 V664 M650,664 V632"/><path class="l" d="M650,632 V428" marker-end="url(#tr)"/>
+<path class="l" d="M365,952 V1030" marker-end="url(#ar)"/><text class="m" x="373" y="970">0..*</text><text class="m" x="373" y="1020">0..1 duenio</text>
+<path class="l" d="M650,850 V1030" marker-end="url(#ar)"/><text class="m" x="658" y="870">0..*</text><text class="m" x="658" y="1020">0..1 duenio</text>
+<path class="l" d="M820,1165 H920" marker-end="url(#ar)"/><text class="m" x="850" y="1157">0..1</text>
+
+<!-- Partida -->
+<rect class="b" x="60" y="60" width="330" height="271"/><rect class="h" x="60" y="60" width="330" height="30"/><path class="l" d="M60,219 H390"/>
+<text class="n" x="225" y="81">Partida</text>
+<text y="108"><tspan x="70">- id: long</tspan><tspan x="70" dy="17">- montoVictoria: int</tspan><tspan x="70" dy="17">- estadoPartida: EstadoPartida</tspan><tspan x="70" dy="17">- tipoPartida: TipoPartida</tspan><tspan x="70" dy="17">- fechaCreacion: LocalDateTime</tspan><tspan x="70" dy="17">- fechaFinalizacion: LocalDateTime</tspan><tspan x="70" dy="17">- turno: Integer</tspan></text>
+<text y="237"><tspan x="70">+ loadPartida(Partida): void</tspan><tspan x="70" dy="17">+ reiniciarDatos(): void</tspan><tspan x="70" dy="17">+ estaTerminada(ArrayList&lt;Jugador&gt;): boolean</tspan><tspan x="70" dy="17">+ quiereSeguirJugando(): Boolean</tspan><tspan x="70" dy="17">+ getNextJugador(): Jugador</tspan><tspan x="70" dy="17">+ getPrevioJugador(): Jugador</tspan></text>
+
+<!-- Tablero -->
+<rect class="b" x="480" y="60" width="340" height="200"/><rect class="h" x="480" y="60" width="340" height="44"/><path class="l" d="M480,165 H820"/>
+<text class="s" x="650" y="77">«singleton»</text><text class="n" x="650" y="95">Tablero</text>
+<text y="122"><tspan x="490">- casilleros: ArrayList&lt;Casillero&gt;</tspan><tspan x="490" dy="17">- listaSuerte: Stack&lt;Carta&gt;</tspan><tspan x="490" dy="17">- listaDestino: Stack&lt;Carta&gt;</tspan></text>
+<text y="183"><tspan x="490" text-decoration="underline">+ getTableroInstance(): Tablero</tspan><tspan x="490" dy="17">+ jugar(Jugador, Banco): void</tspan><tspan x="490" dy="17">- avanzar(Jugador, Banco): void</tspan><tspan x="490" dy="17">- presoJugador(Jugador): void</tspan><tspan x="490" dy="17">+ reiniciarTablero(): void</tspan></text>
+
+<!-- Dado -->
+<rect class="b" x="930" y="60" width="230" height="118"/><rect class="h" x="930" y="60" width="230" height="30"/><path class="l" d="M930,134 H1160"/>
+<text class="n" x="1045" y="81">Dado</text>
+<text y="108"><tspan x="940">~ valorDadoA: int</tspan><tspan x="940" dy="17">~ valorDadoB: int</tspan></text>
+<text y="152"><tspan x="940">+ tirarDados(): Integer</tspan><tspan x="940" dy="17">+ compararValores(): Boolean</tspan></text>
+
+<!-- Banco -->
+<rect class="b" x="60" y="400" width="330" height="200"/><rect class="h" x="60" y="400" width="330" height="44"/><path class="l" d="M60,522 H390"/>
+<text class="s" x="225" y="417">«singleton»</text><text class="n" x="225" y="435">Banco</text>
+<text y="462"><tspan x="70">- id: Long</tspan><tspan x="70" dy="17">- cantidadChacras: Integer = 32</tspan><tspan x="70" dy="17">- cantidadEstancias: Integer = 12</tspan><tspan x="70" dy="17">- cantidadPropiedades: Integer = 29</tspan></text>
+<text y="540"><tspan x="70" text-decoration="underline">+ getBancoInstance(): Banco</tspan><tspan x="70" dy="17">+ venderChacras(): Integer</tspan><tspan x="70" dy="17">+ venderEstancias(): Integer</tspan><tspan x="70" dy="17">+ reiniciarBanco(): void</tspan></text>
+
+<!-- Casillero -->
+<rect class="b" x="520" y="340" width="260" height="88"/><rect class="a" x="520" y="340" width="260" height="44"/>
+<text class="s" x="650" y="357">«abstract»</text><text class="n" x="650" y="375" font-style="italic">Casillero</text>
+<text y="402"><tspan x="530">- posicion: Integer</tspan><tspan x="530" dy="17">- descripcion: String</tspan></text>
+
+<!-- Escritura -->
+<rect class="b" x="60" y="664" width="370" height="288"/><rect class="h" x="60" y="664" width="370" height="30"/><path class="l" d="M60,874 H430"/>
+<text class="n" x="245" y="685">Escritura</text>
+<text y="712"><tspan x="70">- provincia: Provincia</tspan><tspan x="70" dy="17">- zona: Zona</tspan><tspan x="70" dy="17">- valorEscritura: Integer</tspan><tspan x="70" dy="17">- alqCampoSolo, alq1Chacra … alq1Estancia: Integer</tspan><tspan x="70" dy="17">- costoConstruccionChacra: Integer</tspan><tspan x="70" dy="17">- costoConstruccionEstancia: Integer</tspan><tspan x="70" dy="17">- valorHipoteca: Integer</tspan><tspan x="70" dy="17">- estadoHipoteca: boolean</tspan><tspan x="70" dy="17">- cantChacras: Integer</tspan><tspan x="70" dy="17">- cantEstancias: Integer</tspan></text>
+<text y="892"><tspan x="70">+ InicializarEscritura(): ArrayList&lt;Escritura&gt;</tspan><tspan x="70" dy="17">+ ProvinciaCompleta(Escritura): Boolean</tspan><tspan x="70" dy="17">+ CobrarAlquiler(Jugador): Integer</tspan><tspan x="70" dy="17">+ ValorTotal(), ValorVenta(): Integer</tspan></text>
+
+<!-- Servicio -->
+<rect class="b" x="480" y="664" width="340" height="186"/><rect class="h" x="480" y="664" width="340" height="30"/><path class="l" d="M480,772 H820"/>
+<text class="n" x="650" y="685">Servicio</text>
+<text y="712"><tspan x="490">- valorServicio: Integer</tspan><tspan x="490" dy="17">- tipoServicio: TipoServicio</tspan><tspan x="490" dy="17">- cantFerrocarriles: Integer</tspan><tspan x="490" dy="17">- cantCompanias: Integer</tspan></text>
+<text y="790"><tspan x="490">+ InicializarServicios(): ArrayList&lt;Servicio&gt;</tspan><tspan x="490" dy="17">+ actualizarCantServicios(): void</tspan><tspan x="490" dy="17">+ cobrarAlquiler(Jugador, int): Integer</tspan><tspan x="490" dy="17">+ ValorTotal(): Integer</tspan></text>
+
+<!-- CasilleroEspecial -->
+<rect class="b" x="850" y="664" width="310" height="135"/><rect class="h" x="850" y="664" width="310" height="30"/><path class="l" d="M850,738 H1160"/>
+<text class="n" x="1005" y="685">CasilleroEspecial</text>
+<text y="712"><tspan x="860">- tipo: tipoEspecial</tspan><tspan x="860" dy="17">- tarjeta: Tarjeta</tspan></text>
+<text y="756"><tspan x="860">+ accion(Jugador, Tablero, tipoEspecial): void</tspan><tspan x="860" dy="17">+ tomarCarta(Jugador, Stack&lt;Carta&gt;): Carta</tspan><tspan x="860" dy="17">+ realizarAccion(Carta, Jugador): void</tspan></text>
+
+<!-- Jugador -->
+<rect class="b" x="300" y="1030" width="520" height="339"/><rect class="h" x="300" y="1030" width="520" height="30"/><path class="l" d="M300,1223 H820"/>
+<text class="n" x="560" y="1051">Jugador</text>
+<text y="1078"><tspan x="310">- nombre: String</tspan><tspan x="310" dy="17">- cuenta: Integer = 35000</tspan><tspan x="310" dy="17">- posicion: Integer</tspan><tspan x="310" dy="17">- bot: Boolean</tspan><tspan x="310" dy="17">- peon: Peon</tspan><tspan x="310" dy="17">- estado: EstadoJugador</tspan><tspan x="310" dy="17">- turnoRetenido: Integer</tspan><tspan x="310" dy="17">- salirComisaria: Carta</tspan><tspan x="310" dy="17">- perfilEnum: PerfilEnum</tspan></text>
+<text y="1241"><tspan x="310">+ Comprar(Casillero, Banco): Boolean</tspan><tspan x="310" dy="17">+ Vender(ArrayList&lt;Casillero&gt;, Banco): Boolean</tspan><tspan x="310" dy="17">+ construirMejoras(Banco): void</tspan><tspan x="310" dy="17">+ hipotecar(), levantarHipoteca(): boolean</tspan><tspan x="310" dy="17">+ avanzarPosicion(int, int): void</tspan><tspan x="310" dy="17">+ marchePreso(): void</tspan><tspan x="310" dy="17">+ pagarCarcel(): void  (3 sobrecargas)</tspan><tspan x="310" dy="17">+ calcularPatrimonio(): Integer, estaEnQuiebra(): boolean</tspan></text>
+
+<!-- Perfil -->
+<rect class="b" x="920" y="1130" width="240" height="71"/><rect class="a" x="920" y="1130" width="240" height="44"/>
+<text class="s" x="1040" y="1147">«interface»</text><text class="n" x="1040" y="1165">Perfil</text><text class="s" x="1040" y="1192">detalle en el diagrama 2</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" width="1100" height="480" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1f2937">
+<style>.h{fill:#dbeafe;stroke:#334155;stroke-width:1.4}.g{fill:#f1f5f9;stroke:#334155;stroke-width:1.4}.e{fill:#dcfce7;stroke:#334155;stroke-width:1.4}.l{fill:none;stroke:#334155;stroke-width:1.4}.r{fill:none;stroke:#b91c1c;stroke-width:1.6;stroke-dasharray:7 5}.n{font-weight:700;font-size:15px;text-anchor:middle}.s{font-size:12px;text-anchor:middle;fill:#475569}.m{font-size:12px}.t{font-size:20px;font-weight:700}</style>
+<defs>
+<marker id="ar" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.4"/></marker>
+<marker id="rr" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#b91c1c" stroke-width="1.6"/></marker>
+</defs>
+<rect width="1100" height="480" fill="#fff"/>
+<text x="40" y="35" class="t">Arquitectura: paquetes y dependencias</text>
+<path class="l" d="M200,115 H290" marker-end="url(#ar)"/><text class="m" x="222" y="107">teclado</text>
+<path class="l" d="M530,105 H740" marker-end="url(#ar)"/><text class="m" x="600" y="97">ejecuta el turno</text>
+<path class="r" d="M740,135 H530" marker-end="url(#rr)"/><text class="m" x="540" y="153" fill="#b91c1c">el modelo usa MenuHelpers</text>
+<path class="l" d="M410,160 V230" marker-end="url(#ar)"/><text class="m" x="418" y="200">guarda y carga</text>
+<path class="l" d="M530,250 H860 V160" marker-end="url(#ar)"/><text class="m" x="600" y="242">convierte a entidades</text>
+<path class="l" d="M530,285 H740" marker-end="url(#ar)"/>
+<path class="l" d="M410,310 V370" marker-end="url(#ar)"/>
+<path class="l" d="M530,410 H740" marker-end="url(#ar)"/><text class="m" x="600" y="402">JPA / JDBC</text>
+<path class="l" d="M480,370 V340 H800 V320" marker-end="url(#ar)"/>
+<rect class="g" x="40" y="80" width="160" height="70" rx="8"/><text class="n" x="120" y="110">Jugador</text><text class="s" x="120" y="130">consola</text>
+<rect class="h" x="290" y="70" width="240" height="90"/><text class="n" x="410" y="100">Menu</text><text class="s" x="410" y="121">MenuStart, MenuMetodos</text><text class="s" x="410" y="139">MenuGenerator, LetterByLetterPrinter</text>
+<rect class="h" x="740" y="70" width="320" height="90"/><text class="n" x="900" y="100">Model</text><text class="s" x="900" y="121">Partida, Tablero, Jugador, Casillero, Banco</text><text class="s" x="900" y="139">Perfil, Enums, cartas</text>
+<rect class="h" x="290" y="230" width="240" height="80"/><text class="n" x="410" y="260">services + config</text><text class="s" x="410" y="281">PartidaServiceImpl, MappersConfig</text>
+<rect class="e" x="740" y="260" width="320" height="60"/><text class="n" x="900" y="285">Entities + dtos</text><text class="s" x="900" y="305">5 entidades JPA y PartidaDto</text>
+<rect class="h" x="290" y="370" width="240" height="80"/><text class="n" x="410" y="405">Repositories</text><text class="s" x="410" y="426">5 interfaces Spring Data JPA</text>
+<rect class="g" x="740" y="370" width="320" height="80" rx="8"/><text class="n" x="900" y="405">PostgreSQL</text><text class="s" x="900" y="426">base estanciero, localhost:5432</text>
+</svg>
