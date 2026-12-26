@@ -2,7 +2,7 @@
 
 Los hallazgos salen de leer el código, sin ejecutarlo. Las rutas cortas parten de `src/main/java/com/example/demo/`.
 
-> **Situación actual:** B1 a B5, G1 a G19 y G21 tienen su corrección escrita, pero falta compilar y ejecutar las pruebas. Las descripciones y los números de línea de abajo corresponden al código original. G20 sigue pendiente. El avance está en [TAREAS.md](TAREAS.md).
+> **Situación actual:** B1 a B5, G1 a G19 y G21 tienen su corrección escrita, y el proyecto compila, inicia con PostgreSQL y pasa 133 pruebas. Falta jugar una partida completa y ejecutar `DemoApplicationTests`. Las descripciones y los números de línea de abajo corresponden al código original. G20 sigue pendiente. El avance está en [TAREAS.md](TAREAS.md).
 
 ## B: compilación y arranque
 

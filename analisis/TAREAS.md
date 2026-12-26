@@ -2,7 +2,7 @@
 
 Los códigos B y G se explican en [ESTADO.md](ESTADO.md).
 
-**Leyenda:** `[x]` hecho · `[~]` código escrito, falta compilar y probar · `[ ]` pendiente
+**Leyenda:** `[x]` hecho · `[~]` código escrito y compilado, falta comprobarlo jugando · `[ ]` pendiente
 
 ## Hecho
 
@@ -12,16 +12,16 @@ Los códigos B y G se explican en [ESTADO.md](ESTADO.md).
 
 ## Etapa 0: diagnóstico
 
-- [ ] Compilar, ejecutar las pruebas y guardar la salida
-- [ ] Ajustar `ESTADO.md` con el resultado real
+- [x] Compilar y ejecutar las pruebas con Maven (26/12/2026): 133 ejecutadas, sin fallas. No incluye `DemoApplicationTests`
+- [x] Ajustar `ESTADO.md` con el resultado real
 
 ## Etapa 1: arranque
 
-- [~] B1 y B2: conexión a PostgreSQL en `src/main/resources/config/application.properties`; el archivo viejo queda fuera de la compilación
-- [~] B3 y B4: una sola clase de arranque, `MenuStart`
-- [~] B5: `Model/Perfil.java` quedó sin código
-- [~] Pasar `CasilleroEspecialTest` a JUnit 5
-- [ ] B2: crear la base `estanciero`, completar la clave en `config/db-local.properties` y comprobar que `MenuStart` inicia
+- [x] B1 y B2: conexión a PostgreSQL en `src/main/resources/config/application.properties`; el archivo viejo queda fuera de la compilación
+- [~] B3 y B4: una sola clase de arranque, `MenuStart` (falta ejecutar `DemoApplicationTests`)
+- [x] B5: se eliminó `Model/Perfil.java`, que impedía compilar con Maven
+- [x] Pasar `CasilleroEspecialTest` a JUnit 5
+- [x] B2: crear la base, completar la clave en `config/db-local.properties` y comprobar que `MenuStart` inicia (confirmado por el usuario)
 - [ ] Quitar el driver de SQL Server cuando PostgreSQL esté comprobado
 
 ## Etapa 2: partida coherente
@@ -70,6 +70,6 @@ Los códigos B y G se explican en [ESTADO.md](ESTADO.md).
 ## Etapa 6: cierre
 
 - [x] Resolver el conflicto del `README.md` y agregar cómo ejecutar
-- [ ] Eliminar los archivos sin uso, con confirmación del usuario: `DemoApplication.java`, `src/main/java/com/example/demo/Model/Perfil.java`, `src/main/resources/application.properties`, `Model/` y `docs/PruebaBorrar.md`
+- [ ] Eliminar los archivos sin uso, con confirmación del usuario: `DemoApplication.java`, `Model/` de la raíz y `docs/PruebaBorrar.md`
 - [ ] Actualizar `docs/`
 - [x] Actualizar los diagramas

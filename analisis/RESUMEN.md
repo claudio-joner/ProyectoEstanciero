@@ -6,9 +6,9 @@
 
 **Todavía no está comprobado.** La versión original no funcionaba: no arrancaba en una PC limpia y las reglas fallaban (alquileres que no llegaban al dueño, partidas por bancarrota que no terminaban y mejoras gratis).
 
-Las correcciones de los problemas B1 a B5 y G1 a G19 ya están escritas, con sus pruebas. **Falta compilar, ejecutar las pruebas y jugar una partida.**
+Las correcciones de los problemas B1 a B5 y G1 a G19 ya están escritas, con sus pruebas. El proyecto compila, inicia con PostgreSQL y pasa 133 pruebas. **Falta jugar una partida completa y ejecutar `DemoApplicationTests`.**
 
-> **Alcance:** el análisis y las correcciones se hicieron sin compilar ni ejecutar nada. Los pasos para comprobarlo están en [COMANDOS.md](COMANDOS.md) y el avance en [TAREAS.md](TAREAS.md).
+> **Alcance:** el análisis se hizo leyendo el código; las pruebas se ejecutaron después de las correcciones. Los pasos para comprobarlo están en [COMANDOS.md](COMANDOS.md) y el avance en [TAREAS.md](TAREAS.md).
 
 ## Estado por área en la versión original
 
