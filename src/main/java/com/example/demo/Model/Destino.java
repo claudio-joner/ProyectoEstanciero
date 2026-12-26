@@ -68,8 +68,6 @@ public class Destino extends Tarjeta {
         listaDestino.add(carta4);
         listaDestino.add(carta5);
         listaDestino.add(carta6);
-        listaDestino.add(carta6);
-        listaDestino.add(carta6);
         listaDestino.add(carta7);
         listaDestino.add(carta8);
         listaDestino.add(carta9);

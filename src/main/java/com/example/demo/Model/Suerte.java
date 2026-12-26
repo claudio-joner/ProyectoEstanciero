@@ -68,8 +68,6 @@ public class Suerte extends Tarjeta {
         listaSuerte.add(carta4);
         listaSuerte.add(carta5);
         listaSuerte.add(carta6);
-        listaSuerte.add(carta6);
-        listaSuerte.add(carta6);
         listaSuerte.add(carta7);
         listaSuerte.add(carta8);
         listaSuerte.add(carta9);

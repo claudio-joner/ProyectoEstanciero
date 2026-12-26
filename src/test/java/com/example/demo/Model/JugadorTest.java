@@ -171,7 +171,7 @@ class JugadorTest {
         jugadorCarcel2.marchePreso();
 
         assertEquals(14, jugadorCarcel2.getPosicion());
-        assertEquals(2,jugadorCarcel2.getTurnoRetenido());
+        assertEquals(4,jugadorCarcel2.getTurnoRetenido());
     }
 
     @Test

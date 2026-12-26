@@ -41,7 +41,7 @@ public class MenuMetodos {
 //    private CircularListIterator<Jugador> iterador;
     private MenuGenerator generateMenu;
     private String regex_nombre_jugador = "^[A-Za-z]+$";
-    String num_regex = "^[0-9]+$";
+    String num_regex = "^[0-9]{1,9}$"; // hasta 9 digitos para que entre en un int
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy 'a las' HH:mm:ss");
     String ANSI_RESET = "\u001B[0m";
 
@@ -233,10 +233,13 @@ public class MenuMetodos {
                 "\n" +
                 "Inicio: Cada jugador recibe $35000.\n" +
                 "Asignacion de Turnos: se tiran los dados y se asigna de mayor a menor segun el valor que se saquen en la tirada.\n" +
-                "Carcel: cuando cae en el casillero, puede pagar $1000 y salir o tirar dados,sacar doble y no pagarlo.\n" +
-                "Compra: Adquirir terrenos al caer en ellos, si es que no poseen terrenos.\n" +
-                "Cobro: Cobrar alquiler a otros jugadores.\n" +
-                "Construcción: Edificar chacras y estancias.\n" +
+                "Carcel: se sale pagando $1000, sacando doble, con la carta de salida o esperando 3 turnos. Un jugador preso no cobra alquileres.\n" +
+                "Compra: Adquirir terrenos al caer en ellos, si no tienen dueño.\n" +
+                "Cobro: Cobrar alquiler a otros jugadores. Las escrituras hipotecadas no cobran.\n" +
+                "Construcción: con la provincia completa, hasta 4 chacras por campo y despues una estancia. La diferencia entre campos no puede ser mayor a una chacra.\n" +
+                "Hipoteca: el banco presta la mitad del valor menos un 10% de interes. Para levantarla se devuelve el valor mas otro 10%.\n" +
+                "Venta de mejoras: el banco las paga a la mitad de su costo.\n" +
+                "Quiebra: quien no puede cubrir su deuda abandona el juego y sus propiedades vuelven al banco.\n" +
                 "Impuestos: Pagar al caer en casillas específicas.\n" +
                 "Fin del juego: Cuando se logra alguno de los objetivos.\n" +
                 "Objetivos:\n" +
@@ -314,8 +317,8 @@ public class MenuMetodos {
         while (loop){
             String actionMenuTitle = "Acciones del Juego";
             String actionMenuOptions = "1. Tirar Dados\n2. Ver Propiedades" +
-                    "\n3. Vender Propiedad\n4. Construir Mejoras\n5. Ver Saldo\n";
-            String actionMenuRegex = "[1-5]";
+                    "\n3. Vender Propiedad\n4. Construir Mejoras\n5. Ver Saldo\n6. Hipotecar\n7. Levantar Hipoteca\n";
+            String actionMenuRegex = "[1-7]";
             Integer actionOption = generateMenu.generateMenu(actionMenuTitle, actionMenuRegex, actionMenuOptions);
 
             switch (actionOption) {
@@ -334,6 +337,12 @@ public class MenuMetodos {
                     break;
                 case 5:
                     verSaldo(jugador);
+                    break;
+                case 6:
+                    jugador.hipotecar();
+                    break;
+                case 7:
+                    jugador.levantarHipoteca();
                     break;
                 default:
                     System.out.println("Opción no válida.\n");
@@ -751,14 +760,15 @@ public class MenuMetodos {
             indice++;
         }
         opciones += indice + " - Cancelar\n";
-        String regex = "[ 0-"+ indice+ "]";
-        Integer value = generateMenu.generateMenu("cargar partidas",regex,opciones);
+        int value;
+        do {
+            value = generateMenu.generateMenu("cargar partidas","[0-9]{1,4}",opciones);
+        } while (value > indice);
         if(value == indice) return false;
         this.partida.loadPartida(partidaService.getPartidaById(partidas.get(value).getId()));
         return true;
     }
     public void savePartida(){
-        Partida saved =partidaService.savePartida(partida);
-        partida.loadPartida(saved);
+        partidaService.savePartida(partida);
     }
 }

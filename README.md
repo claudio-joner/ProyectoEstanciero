@@ -39,13 +39,18 @@ Aplicar conocimientos adquiridos en clases:
 
 ----------
 ### Documentacion
-<<<<<<< HEAD
 * [Clases, atributos, metodos y responsabilidades](docs/Maquetado.md "Clases, atributos, metodos y responsabilidades")
 * [Experiencia del usuario](docs/ExpUsr.md)
 * [Clases Abstractas e Interfaces](docs/ClassInterface.md)
 * [Patrones de Diseños](docs/Patterns.md)
-=======
-* [Clases, atributos, metodos y responsabilidades](./docs/Maquetado.md "Clases, atributos, metodos y responsabilidades")
-* [Experiencia del usuario](./docs/ExpUsr.md)
-* [Clases Abstractas e Interfaces](./docs/ClassInterface.md)
->>>>>>> parent of 058df86 (Merge pull request #5 from LCIII-2023/developer)
+* [Análisis, estado y plan de trabajo](analisis/RESUMEN.md)
+
+----------
+### Como ejecutar
+Requiere JDK 17 o superior y PostgreSQL.
+
+1. Crear la base de datos: `CREATE DATABASE estanciero;`
+2. Crear `src/main/resources/config/db-local.properties` con `spring.datasource.username` y `spring.datasource.password`. Git ignora ese archivo.
+3. Ejecutar la clase `com.example.demo.Menu.MenuStart`.
+
+El detalle para IntelliJ IDEA y para la terminal esta en [COMANDOS.md](analisis/COMANDOS.md).

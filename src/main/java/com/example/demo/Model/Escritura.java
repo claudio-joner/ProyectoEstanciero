@@ -4,7 +4,9 @@ import com.example.demo.Model.Enums.Provincia;
 import com.example.demo.Model.Enums.Zona;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.ArrayList;
 
@@ -37,6 +39,9 @@ public class Escritura extends Casillero {
     private Integer cantChacras;
     private Integer cantEstancias;
 
+    // Se excluye porque Jugador contiene sus escrituras: sin esto toString y hashCode no terminan nunca
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Jugador duenio;
 
     //constructores
@@ -60,7 +65,7 @@ public class Escritura extends Casillero {
         this.costoConstruccionChacra = costoConstruccionChacra;
         this.costoConstruccionEstancia = costoConstruccionChacra; //Es asi NO CAMBIAR!!!!!!
 
-        this.valorHipoteca = 0;
+        this.valorHipoteca = valorEscritura / 2;
         this.estadoHipoteca = false;
 
         this.cantChacras = 0;
@@ -199,8 +204,13 @@ public class Escritura extends Casillero {
     // luego se cobra automaticamente (como indica el pdf) el alquiler al jugador (se le resta el dinero de su atributo cuenta),
     // y al Jugador dueño se le agrega a su cuenta el costo del alquiler,
     // por ultimo se devuelve un Integer (el costo del alquiler) para mostrar por consola.
+    // Una escritura hipotecada no cobra alquiler, y un dueño preso tampoco.
     public Integer CobrarAlquiler(Jugador jugador){
         Integer costoAlquiler;
+
+        if (this.estadoHipoteca || this.duenio.estaPreso()){
+            return 0;
+        }
 
         if (this.cantEstancias == 1){
             costoAlquiler = alq1Estancia;
@@ -239,5 +249,56 @@ public class Escritura extends Casillero {
         }
 
         return valorTotal;
+    }
+
+    /**
+     * Dinero que recibe el dueño si vende la escritura al banco: las mejoras se pagan
+     * a la mitad de lo que costaron y se descuenta lo que ya cobro por la hipoteca.
+     */
+    public Integer ValorVenta(){
+        // Una estancia costo las 4 chacras entregadas mas la diferencia
+        int costoEstancia = 4 * this.getCostoConstruccionChacra() + this.getCostoConstruccionEstancia();
+        int costoMejoras = this.getCantChacras() * this.getCostoConstruccionChacra()
+                + this.getCantEstancias() * costoEstancia;
+        int valor = this.getValorEscritura() + costoMejoras / 2;
+        if (this.isEstadoHipoteca()){
+            valor -= this.getValorHipoteca();
+        }
+        return valor;
+    }
+
+    /**
+     * Interes del 10%: se paga al tomar la hipoteca y otra vez al levantarla
+     */
+    public Integer InteresHipoteca(){
+        return this.getValorHipoteca() / 10;
+    }
+
+    /**
+     * La diferencia entre los campos de una provincia no puede ser mayor a una chacra:
+     * solo se puede mejorar un campo si ningun otro de la provincia tiene menos mejoras.
+     */
+    public boolean permiteMejoraPareja(){
+        for (Escritura e : this.duenio.getEscrituras()){
+            if (this.provincia == e.getProvincia() && e.nivelMejoras() < this.nivelMejoras()){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int nivelMejoras(){
+        return this.cantChacras + this.cantEstancias * 5;
+    }
+
+    /**
+     * Deja la escritura sin dueño, sin mejoras y sin hipoteca, lista para volver a venderse.
+     */
+    public void liberar(){
+        this.duenio = null;
+        this.cantChacras = 0;
+        this.cantEstancias = 0;
+        this.estadoHipoteca = false;
+        this.id = null;
     }
 }

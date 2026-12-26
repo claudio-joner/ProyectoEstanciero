@@ -20,6 +20,7 @@ public class Partida {
     private ArrayList<Jugador> jugador;
     private Scanner scanner;
     private static final String YES_NO_REGEX = "[yYnN]";
+    private static final int CANTIDAD_PROPIEDADES = 29; // 22 escrituras y 7 servicios
     private int montoVictoria;
     private EstadoPartida estadoPartida;
     private TipoPartida tipoPartida;
@@ -50,20 +51,23 @@ public class Partida {
         this.fechaFinalizacion = partida.fechaFinalizacion;
         this.montoVictoria = partida.montoVictoria;
         this.turno = partida.turno;
-        this.banco.setCantidadPropiedades(partida.getBanco().getCantidadPropiedades());
-        this.banco.setCantidadChacras(partida.getBanco().getCantidadChacras());
-        this.banco.setCantidadPropiedades(partida.getBanco().getCantidadPropiedades());
-
+        // Se toman los mismos objetos: los casilleros del tablero son las propiedades de los jugadores
+        this.table = partida.table;
+        this.banco = partida.banco;
     }
     public void reiniciarDatos(){
         table.reiniciarTablero();
+        table = Tablero.getTableroInstance();
         banco.reiniciarBanco();
+        banco = Banco.getBancoInstance();
         estadoPartida = EstadoPartida.ENJUEGO;
         tipoPartida = null;
         fechaCreacion = LocalDateTime.now();
+        fechaFinalizacion = null;
         Id = 0;
         jugador.clear();
         montoVictoria = 0;
+        turno = 0;
     }
 
     public Boolean quiereSeguirJugando() {
@@ -80,63 +84,74 @@ public class Partida {
         return answer;
     }
 
+    /**
+     * Evalua las quiebras y si hay un ganador. Modifica el estado de los jugadores,
+     * por lo que se debe llamar una sola vez por turno.
+     * La quiebra se aplica en los dos modos de juego; en Monto Maximo tambien gana quien llega al monto.
+     */
     public boolean estaTerminada(ArrayList<Jugador> jugadores) {
-        if(tipoPartida == TipoPartida.BANCARROTA)//Ganar por bancarrota
+        ArrayList<Jugador> enJuego = new ArrayList<>();
+        for (Jugador jugador : jugadores)
         {
-            //Bancarrota
-            int n = 0;
-            for (Jugador jugador : jugadores)
+            if(jugador.getEstado() != EstadoJugador.VIVO) continue;
+
+            if(jugador.estaEnQuiebra())
             {
-                if(jugador.getEstado() == EstadoJugador.VIVO)
-                {
-                    if(jugador.calcularPatrimonio() < 0)
-                    {
-                        if(jugador.getBot()){
-                            jugador.setEstado(EstadoJugador.QUIEBRA);
-                            LetterByLetterPrinter.println("¡"+ jugador.getNombreWhitColor() + ANSI_RESET + " quedo en Bancarrota!");
-                            n++;
-                        }
-                        else {
-                            if(!jugador.hipotecar()){
-                                jugador.setEstado(EstadoJugador.QUIEBRA);
-                                LetterByLetterPrinter.println("¡"+ jugador.getNombreWhitColor() + ANSI_RESET + " quedaste en Bancarrota!");
-                                n++;
-                            }
-                        }
-                    }
-                }
+                jugador.setEstado(EstadoJugador.QUIEBRA);
+                jugador.entregarPropiedades(banco);
+                LetterByLetterPrinter.println("¡"+ jugador.getNombreWhitColor() + ANSI_RESET + " quedo en Bancarrota!");
+                continue;
             }
-            if(n == (jugadores.size()-1))
+            if(!jugador.getBot())
             {
-                for (Jugador jugador : jugadores)
-                {
-                    if(jugador.getEstado() == EstadoJugador.VIVO)
-                    {
-                        jugador.setEstado(EstadoJugador.GANADOR);
-                        LetterByLetterPrinter.println("¡Felicidades " + jugador.getNombreWhitColor() + ANSI_RESET + " sos el ganador!");
-                        fechaFinalizacion = LocalDateTime.now();
-                        estadoPartida = EstadoPartida.FINALIZADO;
-                        return true;
-                    }
-                }
+                // Con saldo negativo puede hipotecar hasta cubrirlo o hasta que no quiera seguir
+                while (jugador.getCuenta() < 0 && jugador.hipotecar());
+            }
+            enJuego.add(jugador);
+        }
+
+        if(enJuego.isEmpty())
+        {
+            finalizar();
+            return true;
+        }
+        if(enJuego.size() == 1 && jugadores.size() > 1)
+        {
+            declararGanador(enJuego.get(0));
+            return true;
+        }
+        // Terrateniente: gana quien es dueño de todas las propiedades
+        for (Jugador jugador : enJuego)
+        {
+            if(jugador.getEscrituras().size() + jugador.getServicios().size() == CANTIDAD_PROPIEDADES)
+            {
+                declararGanador(jugador);
+                return true;
             }
         }
-        else
-        {   //Monto Maximo
-            for (Jugador jugador : jugadores)
+        if(tipoPartida == TipoPartida.MONTOMAX)
+        {
+            for (Jugador jugador : enJuego)
             {
                 if(jugador.calcularPatrimonio() >= montoVictoria)
                 {
-                    jugador.setEstado(EstadoJugador.GANADOR);
-                    LetterByLetterPrinter.println("¡Felicidades " + jugador.getNombreWhitColor() + ANSI_RESET + " sos el ganador!");
-                    fechaFinalizacion = LocalDateTime.now();
-                    estadoPartida = EstadoPartida.FINALIZADO;
+                    declararGanador(jugador);
                     return true;
                 }
             }
-            return false;
         }
         return false;
+    }
+
+    private void declararGanador(Jugador jugador) {
+        jugador.setEstado(EstadoJugador.GANADOR);
+        LetterByLetterPrinter.println("¡Felicidades " + jugador.getNombreWhitColor() + ANSI_RESET + " sos el ganador!");
+        finalizar();
+    }
+
+    private void finalizar() {
+        fechaFinalizacion = LocalDateTime.now();
+        estadoPartida = EstadoPartida.FINALIZADO;
     }
 
     public Boolean quiereJugarNuevamente() {
@@ -169,11 +184,13 @@ public class Partida {
      * @return Devuelve el siguiente jugador
      */
     public Jugador getNextJugador() {
-        Jugador jugador = this.jugador.get(this.turno);
-        this.turno++;
-        if (this.turno >= this.jugador.size()) this.turno = 0;
-        if(jugador.getEstado() != EstadoJugador.VIVO) jugador = getNextJugador();
-        return jugador;
+        for (int i = 0; i < this.jugador.size(); i++) {
+            Jugador jugador = this.jugador.get(this.turno);
+            this.turno++;
+            if (this.turno >= this.jugador.size()) this.turno = 0;
+            if (jugador.getEstado() == EstadoJugador.VIVO) return jugador;
+        }
+        throw new IllegalStateException("No quedan jugadores en juego");
     }
 
     /**

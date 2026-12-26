@@ -1,4 +1,5 @@
 package com.example.demo.services.impl;
+import com.example.demo.Entities.BancoEntity;
 import com.example.demo.Entities.EscrituraEntity;
 import com.example.demo.Entities.JugadorEntity;
 import com.example.demo.Entities.PartidaEntity;
@@ -50,40 +51,109 @@ public class PartidaServiceImpl implements PartidaService {
         this.servicioRepositoryJpa = servicioRepositoryJpa;
         this.escrituraRepositoryJpa = escrituraRepositoryJpa;
     }
+
+    /**
+     * Guarda la partida. La partida en memoria sigue siendo la misma: solo recibe los ids generados,
+     * asi el tablero, los jugadores y sus propiedades conservan las referencias entre si.
+     */
     @Transactional
     @Override
     public Partida savePartida(Partida partida) {
-        PartidaEntity partidaEntity = modelMapper.map(partida, PartidaEntity.class);
-        for (JugadorEntity jugador: partidaEntity.getJugador()){
-            jugador.setPartida(partidaEntity);
-        }
-        partidaEntity = partidaRepositoryJpa.save(partidaEntity);
-        Partida partidaSaved = modelMapper.map(partidaEntity, Partida.class);
-        partidaSaved.getTable().reiniciarTablero();
-        for (Jugador jugador : partidaSaved.getJugador()){
-            List<Escritura> escriturasModificadas = new ArrayList<>();
-            List<Servicio> serviciosModificados = new ArrayList<>();
+        PartidaEntity guardada = partidaRepositoryJpa.save(toEntity(partida));
+
+        partida.setId(guardada.getId());
+        partida.getBanco().setId(guardada.getBanco().getId());
+        for (Jugador jugador : partida.getJugador()){
+            // El peon es unico por jugador
+            JugadorEntity jugadorEntity = guardada.getJugador().stream()
+                    .filter(j -> j.getPeon() == jugador.getPeon()).findFirst().orElseThrow();
+            jugador.setId(jugadorEntity.getId().intValue());
             for (Escritura escritura : jugador.getEscrituras()){
-                Escritura obj =(Escritura) partidaSaved.getTable().getCasilleros().stream().filter(m-> Objects.equals(m.getPosicion(),escritura.getPosicion())).findFirst().get();
-                obj.setDuenio(escritura.getDuenio());
-                obj.setEstadoHipoteca(escritura.isEstadoHipoteca());
-                obj.setCantEstancias(escritura.getCantEstancias());
-                obj.setCantChacras(escritura.getCantChacras());
-                obj.setId(escritura.getId());
-                escriturasModificadas.add(obj);
+                EscrituraEntity escrituraEntity = jugadorEntity.getEscrituras().stream()
+                        .filter(e -> Objects.equals(e.getPosicion(), escritura.getPosicion())).findFirst().orElseThrow();
+                escritura.setId(escrituraEntity.getId().intValue());
             }
-            jugador.setEscrituras(escriturasModificadas);
             for (Servicio servicio : jugador.getServicios()){
-                Servicio obj = (Servicio) partidaSaved.getTable().getCasilleros().stream().filter(m-> Objects.equals(m.getPosicion(),servicio.getPosicion())).findFirst().get();
-                obj.setDuenio(servicio.getDuenio());
-                obj.setId(servicio.getId());
-                serviciosModificados.add(obj);
+                ServicioEntity servicioEntity = jugadorEntity.getServicios().stream()
+                        .filter(s -> Objects.equals(s.getPosicion(), servicio.getPosicion())).findFirst().orElseThrow();
+                servicio.setId(servicioEntity.getId());
             }
-            jugador.setServicios(serviciosModificados);
         }
-        return partidaSaved;
+        return partida;
     }
 
+    private PartidaEntity toEntity(Partida partida) {
+        PartidaEntity entity = new PartidaEntity();
+        entity.setId(idGuardado(partida.getId()));
+        entity.setEstadoPartida(partida.getEstadoPartida());
+        entity.setTipoPartida(partida.getTipoPartida());
+        entity.setFechaCreacion(partida.getFechaCreacion());
+        entity.setFechaFinalizacion(partida.getFechaFinalizacion());
+        entity.setMontoVictoria(partida.getMontoVictoria());
+        entity.setTurno(partida.getTurno());
+
+        BancoEntity banco = new BancoEntity();
+        banco.setId(idGuardado(partida.getBanco().getId()));
+        banco.setCantidadChacras(partida.getBanco().getCantidadChacras());
+        banco.setCantidadEstancias(partida.getBanco().getCantidadEstancias());
+        banco.setCantidadPropiedades(partida.getBanco().getCantidadPropiedades());
+        entity.setBanco(banco);
+
+        List<JugadorEntity> jugadores = new ArrayList<>();
+        for (Jugador jugador : partida.getJugador()){
+            JugadorEntity jugadorEntity = toEntity(jugador);
+            jugadorEntity.setPartida(entity);
+            jugadores.add(jugadorEntity);
+        }
+        entity.setJugador(jugadores);
+        return entity;
+    }
+
+    private JugadorEntity toEntity(Jugador jugador) {
+        JugadorEntity entity = new JugadorEntity();
+        entity.setId(jugador.getId() == null ? null : jugador.getId().longValue());
+        entity.setNombre(jugador.getNombre());
+        entity.setPeon(jugador.getPeon());
+        entity.setPerfilEnum(jugador.getPerfilEnum());
+        entity.setEstado(jugador.getEstado());
+        entity.setTurnoRetenido(jugador.getTurnoRetenido());
+        entity.setTurno(jugador.getTurno());
+        entity.setCuenta(jugador.getCuenta());
+        entity.setBot(jugador.getBot());
+        entity.setPosicion(jugador.getPosicion());
+        entity.setCartaSalida(jugador.getSalirComisaria() == null ? null : jugador.getSalirComisaria().getTipo());
+
+        List<EscrituraEntity> escrituras = new ArrayList<>();
+        for (Escritura escritura : jugador.getEscrituras()){
+            EscrituraEntity escrituraEntity = new EscrituraEntity();
+            escrituraEntity.setId(escritura.getId() == null ? null : escritura.getId().longValue());
+            escrituraEntity.setEstadoHipoteca(escritura.isEstadoHipoteca());
+            escrituraEntity.setCantEstancias(escritura.getCantEstancias());
+            escrituraEntity.setCantChacras(escritura.getCantChacras());
+            escrituraEntity.setPosicion(escritura.getPosicion());
+            escrituraEntity.setDuenio(entity);
+            escrituras.add(escrituraEntity);
+        }
+        entity.setEscrituras(escrituras);
+
+        List<ServicioEntity> servicios = new ArrayList<>();
+        for (Servicio servicio : jugador.getServicios()){
+            ServicioEntity servicioEntity = new ServicioEntity();
+            servicioEntity.setId(servicio.getId());
+            servicioEntity.setPosicion(servicio.getPosicion());
+            servicioEntity.setDuenio(entity);
+            servicios.add(servicioEntity);
+        }
+        entity.setServicios(servicios);
+        return entity;
+    }
+
+    /**
+     * En memoria, el id 0 significa que todavia no se guardo
+     */
+    private Long idGuardado(Long id) {
+        return id == null || id == 0 ? null : id;
+    }
 
 
     @Override
@@ -93,13 +163,20 @@ public class PartidaServiceImpl implements PartidaService {
             throw new RuntimeException("No se encontro la partida");
         }
         Partida partida = new Partida();
+        partida.reiniciarDatos(); // Tablero y banco nuevos, compartidos con los perfiles de los bots
         partida.setId(partidaEntity.get().getId());
         partida.setTipoPartida(partidaEntity.get().getTipoPartida());
         partida.setEstadoPartida(partidaEntity.get().getEstadoPartida());
         partida.setFechaCreacion(partidaEntity.get().getFechaCreacion());
         partida.setMontoVictoria(partidaEntity.get().getMontoVictoria());
-        partida.getTable().reiniciarTablero();
-        partida.getJugador().addAll(getJugadores(partidaEntity.get()));
+        List<JugadorEntity> jugadorEntities = jugadorRepositoryJpa.findByPartidaOrderByTurnoDescIdAsc(partidaEntity.get());
+        for (JugadorEntity jugadorEntity : jugadorEntities){
+            Jugador jugador = getJugador(jugadorEntity);
+            if (jugadorEntity.getCartaSalida() != null){
+                jugador.setSalirComisaria(partida.getTable().retirarCartaSalida(jugadorEntity.getCartaSalida()));
+            }
+            partida.getJugador().add(jugador);
+        }
         partida.setTurno(partidaEntity.get().getTurno());
         for (Jugador jugador : partida.getJugador()){
             List<Escritura> escriturasModificadas = new ArrayList<>();
@@ -121,6 +198,9 @@ public class PartidaServiceImpl implements PartidaService {
                 serviciosModificados.add(obj);
             }
             jugador.setServicios(serviciosModificados);
+            if (jugador.getPerfil() != null) {
+                jugador.getPerfil().restaurarContadores(jugador);
+            }
         }
         partida.getBanco().setCantidadPropiedades(partidaEntity.get().getBanco().getCantidadPropiedades());
         partida.getBanco().setCantidadChacras(partidaEntity.get().getBanco().getCantidadChacras());
@@ -128,27 +208,21 @@ public class PartidaServiceImpl implements PartidaService {
         partida.getBanco().setId(partidaEntity.get().getBanco().getId());
         return  partida;
     }
-    public List<Jugador> getJugadores(PartidaEntity partidaEntity){
-        List<Jugador> jugadores = new ArrayList<>();
-        List<JugadorEntity> jugadorEntities = jugadorRepositoryJpa.findByPartidaOrderByTurnoDesc(partidaEntity);
-        for (JugadorEntity jugadorEntity: jugadorEntities){
-            Jugador jugador = new Jugador();
-            jugador.setId(jugadorEntity.getId().intValue());
-            jugador.setNombre(jugadorEntity.getNombre());
-            jugador.setPeon(jugadorEntity.getPeon());
-            jugador.setPerfilEnum(jugadorEntity.getPerfilEnum());
-            jugador.setEstado(jugadorEntity.getEstado());
-            jugador.setTurnoRetenido(jugadorEntity.getTurnoRetenido());
-            jugador.setCuenta(jugadorEntity.getCuenta());
-            jugador.setBot(jugadorEntity.isBot());
-            jugador.setPosicion(jugadorEntity.getPosicion());
-            jugador.getServicios().addAll(getServicios(jugadorEntity,jugador));
-            jugador.getEscrituras().addAll(getEscrituras(jugadorEntity,jugador));
-            jugador.setTurno(jugadorEntity.getTurno());
-            jugadores.add(jugador);
-
-        }
-        return jugadores;
+    private Jugador getJugador(JugadorEntity jugadorEntity){
+        Jugador jugador = new Jugador();
+        jugador.setId(jugadorEntity.getId().intValue());
+        jugador.setNombre(jugadorEntity.getNombre());
+        jugador.setPeon(jugadorEntity.getPeon());
+        jugador.setPerfilEnum(jugadorEntity.getPerfilEnum());
+        jugador.setEstado(jugadorEntity.getEstado());
+        jugador.setTurnoRetenido(jugadorEntity.getTurnoRetenido());
+        jugador.setCuenta(jugadorEntity.getCuenta());
+        jugador.setBot(jugadorEntity.isBot());
+        jugador.setPosicion(jugadorEntity.getPosicion());
+        jugador.getServicios().addAll(getServicios(jugadorEntity,jugador));
+        jugador.getEscrituras().addAll(getEscrituras(jugadorEntity,jugador));
+        jugador.setTurno(jugadorEntity.getTurno());
+        return jugador;
     }
     private List<Servicio> getServicios(JugadorEntity jugadorEntity, Jugador jugador){
         List<Servicio> servicios = new ArrayList<>();

@@ -51,11 +51,12 @@ public class CasilleroEspecial extends Casillero {
         Carta cartaRetornada;
 
         cartaRetornada = cartas.pop();
-        if(!(cartaRetornada.getMetodo().equals("salirComisaria")))
+        realizarAccion(cartaRetornada, jugador);
+        // Vuelve al fondo del mazo, salvo que el jugador se la haya quedado para salir de la comisaria
+        if(jugador.getSalirComisaria() != cartaRetornada)
         {
             cartas.add(0, cartaRetornada);
         }
-        realizarAccion(cartaRetornada, jugador);
         return cartaRetornada;
     }
 

@@ -144,7 +144,7 @@ class PerfilEquilibradoTest {
 
         when(escritura.getCostoConstruccionChacra()).thenReturn(200);
         when(jugador.getCuenta()).thenReturn(200);
-        when(banco.getCantidadPropiedades()).thenReturn(23);
+        when(banco.getCantidadPropiedades()).thenReturn(5); // quedan 5 de 29: se vendio mas del 75%
         assertTrue(perfilEquilibrado.verificarCostoConstruccionEstancia(escritura));
 
         when(escritura.getCostoConstruccionChacra()).thenReturn(200);

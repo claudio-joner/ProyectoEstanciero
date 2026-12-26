@@ -4,7 +4,9 @@ import com.example.demo.Model.Enums.TipoServicio;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -19,6 +21,8 @@ public class ServicioEntity {
     @Column(name = "posicion")
     private Integer posicion;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "id_jugador", referencedColumnName = "id")
     private JugadorEntity duenio;

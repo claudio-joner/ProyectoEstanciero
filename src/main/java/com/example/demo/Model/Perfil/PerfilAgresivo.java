@@ -82,6 +82,11 @@ public class PerfilAgresivo implements Perfil {
         return false;
     }
     @Override
+    public boolean convieneConstruir(Escritura escritura) {
+        return true; // construye cada vez que puede
+    }
+
+    @Override
     public void construirMejora(Casillero casillero,Jugador jugador) {
         if (casillero instanceof Escritura){
             Escritura escritura = (Escritura) casillero;

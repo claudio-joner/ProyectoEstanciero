@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 430" width="1190" height="430" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1f2937">
+<style>.b{fill:#fff;stroke:#334155;stroke-width:1.4}.h{fill:#ede9fe;stroke:#334155;stroke-width:1.4}.n{font-weight:700;font-size:15px;text-anchor:middle}.s{font-size:12px;text-anchor:middle;fill:#475569}.t{font-size:20px;font-weight:700}</style>
+<rect width="1190" height="430" fill="#fff"/>
+<text x="40" y="35" class="t">Diagrama de clases 5: enumeraciones</text>
+<rect class="b" x="40" y="60" width="210" height="190"/><rect class="h" x="40" y="60" width="210" height="44"/><text class="s" x="145" y="77">«enumeration»</text><text class="n" x="145" y="95">Provincia</text>
+<text y="122"><tspan x="50">FORMOSA</tspan><tspan x="50" dy="17">SALTA</tspan><tspan x="50" dy="17">TUCUMAN</tspan><tspan x="50" dy="17">RIO_NEGRO</tspan><tspan x="50" dy="17">SANTA_FE</tspan><tspan x="50" dy="17">CORDOBA</tspan><tspan x="50" dy="17">BUENOS_AIRES</tspan><tspan x="50" dy="17">MENDOZA</tspan></text>
+<rect class="b" x="265" y="60" width="210" height="207"/><rect class="h" x="265" y="60" width="210" height="44"/><text class="s" x="370" y="77">«enumeration»</text><text class="n" x="370" y="95">tipoEspecial</text>
+<text y="122"><tspan x="275">SUERTE</tspan><tspan x="275" dy="17">DESTINO</tspan><tspan x="275" dy="17">CARCEL</tspan><tspan x="275" dy="17">IMPUESTO</tspan><tspan x="275" dy="17">MPRESO</tspan><tspan x="275" dy="17">DESCANSO</tspan><tspan x="275" dy="17">ELIBRE</tspan><tspan x="275" dy="17">SALIDA</tspan><tspan x="275" dy="17">PREMIO</tspan></text>
+<rect class="b" x="490" y="60" width="210" height="156"/><rect class="h" x="490" y="60" width="210" height="44"/><text class="s" x="595" y="77">«enumeration»</text><text class="n" x="595" y="95">Peon</text>
+<text y="122"><tspan x="500">AMARILLO</tspan><tspan x="500" dy="17">VERDE</tspan><tspan x="500" dy="17">AZUL</tspan><tspan x="500" dy="17">NARANJA</tspan><tspan x="500" dy="17">ROJO</tspan><tspan x="500" dy="17">VIOLETA</tspan></text>
+<rect class="b" x="715" y="60" width="210" height="122"/><rect class="h" x="715" y="60" width="210" height="44"/><text class="s" x="820" y="77">«enumeration»</text><text class="n" x="820" y="95">TipoServicio</text>
+<text y="122"><tspan x="725">FERROCARRIL</tspan><tspan x="725" dy="17">PETROLERA</tspan><tspan x="725" dy="17">BODEGA</tspan><tspan x="725" dy="17">INGENIO</tspan></text>
+<rect class="b" x="940" y="60" width="210" height="105"/><rect class="h" x="940" y="60" width="210" height="44"/><text class="s" x="1045" y="77">«enumeration»</text><text class="n" x="1045" y="95">Zona</text>
+<text y="122"><tspan x="950">NORTE</tspan><tspan x="950" dy="17">CENTRO</tspan><tspan x="950" dy="17">SUR</tspan></text>
+<rect class="b" x="40" y="295" width="210" height="105"/><rect class="h" x="40" y="295" width="210" height="44"/><text class="s" x="145" y="312">«enumeration»</text><text class="n" x="145" y="330">PerfilEnum</text>
+<text y="357"><tspan x="50">AGRESIVO</tspan><tspan x="50" dy="17">CONSERVADOR</tspan><tspan x="50" dy="17">EQUILIBRADO</tspan></text>
+<rect class="b" x="265" y="295" width="210" height="105"/><rect class="h" x="265" y="295" width="210" height="44"/><text class="s" x="370" y="312">«enumeration»</text><text class="n" x="370" y="330">EstadoJugador</text>
+<text y="357"><tspan x="275">VIVO</tspan><tspan x="275" dy="17">QUIEBRA</tspan><tspan x="275" dy="17">GANADOR</tspan></text>
+<rect class="b" x="490" y="295" width="210" height="105"/><rect class="h" x="490" y="295" width="210" height="44"/><text class="s" x="595" y="312">«enumeration»</text><text class="n" x="595" y="330">EstadoPartida</text>
+<text y="357"><tspan x="500">FINALIZADO</tspan><tspan x="500" dy="17">ENJUEGO</tspan><tspan x="500" dy="17">CANCELADO</tspan></text>
+<rect class="b" x="715" y="295" width="210" height="88"/><rect class="h" x="715" y="295" width="210" height="44"/><text class="s" x="820" y="312">«enumeration»</text><text class="n" x="820" y="330">TipoPartida</text>
+<text y="357"><tspan x="725">BANCARROTA</tspan><tspan x="725" dy="17">MONTOMAX</tspan></text>
+<rect class="b" x="940" y="295" width="210" height="88"/><rect class="h" x="940" y="295" width="210" height="44"/><text class="s" x="1045" y="312">«enumeration»</text><text class="n" x="1045" y="330">TipoCarta</text>
+<text y="357"><tspan x="950">SUERTE</tspan><tspan x="950" dy="17">DESTINO</tspan></text>
+</svg>

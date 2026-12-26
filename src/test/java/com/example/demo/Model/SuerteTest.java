@@ -35,12 +35,12 @@ class SuerteTest {
     }
 
     @Test
-    void MazoHave18Cards()
+    void MazoHave16Cards()
     {
         Suerte suerte = new Suerte();
         Stack<Carta> listaSuerte = suerte.GenerarMazo();
 
-        assertEquals(listaSuerte.size(), 18);
+        assertEquals(listaSuerte.size(), 16);
     }
 
     @Test

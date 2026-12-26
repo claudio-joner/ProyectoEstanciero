@@ -3,7 +3,9 @@ import com.example.demo.Model.Jugador;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.List;
 
@@ -29,6 +31,8 @@ public class EscrituraEntity {
     @Column(name = "chacras")
     private Integer cantChacras;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "id_jugador", referencedColumnName = "id")
     private JugadorEntity duenio;

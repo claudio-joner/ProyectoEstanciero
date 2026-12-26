@@ -38,12 +38,12 @@ class DestinoTest {
     }
 
     @Test
-    void MazoHave18Cards()
+    void MazoHave16Cards()
     {
         Destino destino = new Destino();
         Stack<Carta> listaDestino = destino.GenerarMazo();
 
-        assertEquals(listaDestino.size(), 18);
+        assertEquals(listaDestino.size(), 16);
     }
 
     @Test
@@ -73,7 +73,7 @@ class DestinoTest {
         Stack<Carta> listaDestino = destino.GenerarMazo();
 
         listaDestino.pop();
-        assertEquals(17, listaDestino.size());
+        assertEquals(15, listaDestino.size());
     }
 
     @Test
